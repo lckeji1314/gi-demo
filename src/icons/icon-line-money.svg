@@ -1,0 +1,11 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad-money" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#22C55E;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#16A34A;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <circle cx="512" cy="512" r="480" fill="url(#grad-money)"/>
+  <circle cx="512" cy="512" r="320" fill="#FFFFFF"/>
+  <path d="M480 320h64v64h-64zM480 384c-53.02 0-96 21.49-96 48s42.98 48 96 48h64v64h64v-64h-64v-48h96v-48h-96c-53.02 0-96 21.49-96 48s42.98 48 96 48v64c-106.04 0-192-42.98-192-96s85.96-96 192-96h64v64h-64c-53.02 0-96 21.49-96 48s42.98 48 96 48" fill="#22C55E"/>
+</svg>

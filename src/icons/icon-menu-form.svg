@@ -1,0 +1,19 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad-form" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#EC4899;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#DB2777;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <circle cx="512" cy="512" r="480" fill="url(#grad-form)"/>
+  <rect x="256" y="192" width="512" height="640" rx="64" fill="#FFFFFF"/>
+  <rect x="320" y="256" width="384" height="64" rx="16" fill="#EC4899"/>
+  <rect x="320" y="352" width="256" height="48" rx="12" fill="#EC4899" opacity="0.2"/>
+  <rect x="608" y="352" width="96" height="48" rx="12" fill="#EC4899"/>
+  <rect x="320" y="432" width="320" height="48" rx="12" fill="#EC4899" opacity="0.2"/>
+  <rect x="320" y="512" width="288" height="48" rx="12" fill="#EC4899" opacity="0.2"/>
+  <rect x="640" y="512" width="64" height="48" rx="12" fill="#EC4899"/>
+  <rect x="320" y="592" width="352" height="48" rx="12" fill="#EC4899" opacity="0.2"/>
+  <rect x="320" y="672" width="160" height="64" rx="32" fill="#EC4899"/>
+  <rect x="512" y="672" width="160" height="64" rx="32" fill="#EC4899" opacity="0.3"/>
+</svg>

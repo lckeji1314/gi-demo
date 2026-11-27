@@ -1,0 +1,103 @@
+package main
+
+// Temporary security-audit evidence. These tests assert the observed vulnerable
+// behavior; archive as text after running instead of retaining as regressions.
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/tidwall/gjson"
+	"go.uber.org/zap"
+)
+
+func TestAudit20261104ForeignOrderResets(t *testing.T) {
+	for _, tc := range resetOrderTestCases {
+		t.Run(tc.name, func(t *testing.T) {
+			orderSyncTestCaches(t)
+			mock := xtTestDB(t)
+			previousQueue := orderLogQueue
+			orderLogQueue = make(chan OrderLogEntry, 1)
+			t.Cleanup(func() { orderLogQueue = previousQueue })
+			received := make(chan url.Values, 1)
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if err := r.ParseForm(); err != nil { t.Error(err) }
+				received <- r.PostForm
+				fmt.Fprint(w, `{"code":1,"msg":"audit-local-success"}`)
+			}))
+			defer server.Close()
+			mock.ExpectQuery("SELECT yid, hid, uid FROM lc_study_order WHERE oid").WithArgs("foreign-42").
+				WillReturnRows(sqlmock.NewRows([]string{"yid", "hid", "uid"}).AddRow("foreign-upstream-42", "7", 3))
+			source := HuoyuanRow{URL: server.URL, User: "audit-fake-uid", Pass: "audit-fake-key"}
+			if err := EncryptHuoyuanFields(&source); err != nil { t.Fatal(err) }
+			mock.ExpectQuery("SELECT hid, pt, name, url").WithArgs("7").
+				WillReturnRows(sqlmock.NewRows([]string{"hid", "url", "user", "pass"}).AddRow("7", source.URL, source.User, source.Pass))
+			params := fmt.Sprintf(`{"uid":"@Huoyuan.user","key":"@Huoyuan.pass","oid":"@Order.yid","%s":"@Input.%s"}`, tc.parameter, tc.field)
+			mock.ExpectQuery("SELECT id, hid, action, method, path, encode").WithArgs("7", tc.action).
+				WillReturnRows(sqlmock.NewRows([]string{"method", "path", "encode", "params_json", "resp_map_json"}).
+					AddRow("POST", "/local-only", "form", params, `{"success_path":"code","success_value":1,"map":{"msg":"msg"}}`))
+			r := httptest.NewRequest(http.MethodPost, "/api/order/list/"+tc.name, strings.NewReader(fmt.Sprintf(`{"oid":"foreign-42","%s":"%s"}`, tc.field, tc.value)))
+			r = r.WithContext(context.WithValue(r.Context(), "userID", int64(2)))
+			w := httptest.NewRecorder()
+			tc.handler(w, r)
+			if w.Code != http.StatusOK || !gjson.Get(w.Body.String(), "success").Bool() { t.Fatal(w.Body.String()) }
+			select {
+			case form := <-received:
+				if form.Get("oid") != "foreign-upstream-42" || form.Get("key") != "audit-fake-key" || form.Get(tc.parameter) != tc.value { t.Fatal(form) }
+			default: t.Fatal("expected local upstream action")
+			}
+			t.Log("CONFIRMED: caller UID=2 changed owner UID=3's order via the configured upstream credential")
+		})
+	}
+}
+
+func TestAudit20261104ForeignOrderImportLookup(t *testing.T) {
+	mock := xtTestDB(t)
+	oldChan, oldStop, oldLog := refreshChan, refreshStopCh, SyncLog
+	oldBusy := isRefreshing.Load()
+	refreshChan, refreshStopCh = make(chan RefreshTask, 1), make(chan struct{})
+	SyncLog = zap.NewNop().Sugar()
+	isRefreshing.Store(false)
+	t.Cleanup(func() { refreshChan, refreshStopCh, SyncLog = oldChan, oldStop, oldLog; isRefreshing.Store(oldBusy) })
+	mock.ExpectQuery("SELECT oid FROM lc_study_order WHERE `user`=\\? AND kcname=\\? LIMIT 1").WithArgs("foreign-student", "audit-course").
+		WillReturnRows(sqlmock.NewRows([]string{"oid"}).AddRow("foreign-42"))
+	r := httptest.NewRequest(http.MethodPost, "/api/order/list/batchImportRefresh", strings.NewReader(`{"mode":"user_kcname","rows":[["foreign-student","audit-course"]]}`))
+	r = r.WithContext(context.WithValue(r.Context(), "userID", int64(2)))
+	w := httptest.NewRecorder()
+	batchImportRefreshHandler(w, r)
+	if w.Code != http.StatusOK || gjson.Get(w.Body.String(), "data.details.0.oid").String() != "foreign-42" { t.Fatal(w.Body.String()) }
+	select {
+	case task := <-refreshChan:
+		if task.OID != "foreign-42" { t.Fatal(task.OID) }
+		// Consume the audit task locally. No refresh worker / real order runs.
+		task.Wg.Done()
+	case <-time.After(time.Second): t.Fatal("foreign order was not queued")
+	}
+	deadline := time.Now().Add(time.Second)
+	for isRefreshing.Load() && time.Now().Before(deadline) { time.Sleep(time.Millisecond) }
+	if isRefreshing.Load() { t.Fatal("audit queue did not drain") }
+	t.Log("CONFIRMED: UID=2 obtained foreign oid from account+course and queued its refresh without ownership filtering")
+}
+
+func TestAudit20261104AnonymousShopRefresh(t *testing.T) {
+	mock := xtTestDB(t)
+	oldLogs, oldOrderLogs := logQueue, orderLogQueue
+	logQueue, orderLogQueue = make(chan LogEntry, 1), make(chan OrderLogEntry, 1)
+	t.Cleanup(func() { logQueue, orderLogQueue = oldLogs, oldOrderLogs })
+	mock.ExpectQuery("SELECT oid, hid, cid, uid, user, pass, school, kcname, noun, kcid, status, yid, dockstatus, bsnum, ddremark FROM lc_study_order WHERE oid").WithArgs("foreign-42").
+		WillReturnRows(sqlmock.NewRows([]string{"oid", "hid", "uid", "dockstatus", "bsnum"}).AddRow("foreign-42", "7", 3, "99", "0"))
+	mock.ExpectExec("UPDATE lc_study_order SET status = '补刷中', bsnum = \\? WHERE oid = \\?").WithArgs(int64(1), "foreign-42").WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectQuery("SELECT COALESCE\\(money,0\\) as money FROM lc_study_user WHERE uid").WithArgs(int64(3)).WillReturnRows(sqlmock.NewRows([]string{"money"}).AddRow(10))
+	r := httptest.NewRequest(http.MethodPost, "/api/shop/fix", strings.NewReader(`{"id":"foreign-42"}`))
+	r.Host = "unbound-audit.invalid"
+	w := httptest.NewRecorder()
+	mallRefreshOrderHandler(w, r)
+	if w.Code != http.StatusOK || !gjson.Get(w.Body.String(), "success").Bool() { t.Fatal(w.Body.String()) }
+	t.Log("CONFIRMED: anonymous request with unbound Host updated foreign order status and refresh counter")
+}

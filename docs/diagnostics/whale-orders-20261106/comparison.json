@@ -1,0 +1,252 @@
+{
+  "snapshot_counts": {
+    "local": 20,
+    "upstream": 20
+  },
+  "matched_count": 18,
+  "matched": [
+    {
+      "local_id": 10095,
+      "upstream_id": 29676,
+      "agg_order_id": "XpRgb3",
+      "created": "2026-11-06 11:02:26",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 3.06,
+      "upstream_cost": 2.9319
+    },
+    {
+      "local_id": 10094,
+      "upstream_id": 29663,
+      "agg_order_id": "JqWXpa",
+      "created": "2026-11-06 10:49:16",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 3.06,
+      "upstream_cost": 2.9319
+    },
+    {
+      "local_id": 10093,
+      "upstream_id": 29661,
+      "agg_order_id": "PRELee",
+      "created": "2026-11-06 10:47:38",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 2.88,
+      "upstream_cost": 2.7595
+    },
+    {
+      "local_id": 10092,
+      "upstream_id": 29658,
+      "agg_order_id": "KM2Bm1",
+      "created": "2026-11-06 10:43:06",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 2.574,
+      "upstream_cost": 2.4835
+    },
+    {
+      "local_id": 10091,
+      "upstream_id": 29573,
+      "agg_order_id": "RRpYlJ",
+      "created": "2026-11-06 02:22:59",
+      "local_delay_seconds": 0.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 1.9305,
+      "upstream_cost": 1.8626
+    },
+    {
+      "local_id": 10090,
+      "upstream_id": 29572,
+      "agg_order_id": "AL62A0",
+      "created": "2026-11-06 02:20:52",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 0.9653,
+      "upstream_cost": 0.9313
+    },
+    {
+      "local_id": 10089,
+      "upstream_id": 29571,
+      "agg_order_id": "25XRE8",
+      "created": "2026-11-06 02:17:11",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 0.6435,
+      "upstream_cost": 0.6209
+    },
+    {
+      "local_id": 10088,
+      "upstream_id": 29570,
+      "agg_order_id": "WaP1Yb",
+      "created": "2026-11-06 02:16:38",
+      "local_delay_seconds": 0.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 1.9305,
+      "upstream_cost": 1.8626
+    },
+    {
+      "local_id": 10087,
+      "upstream_id": 29564,
+      "agg_order_id": "25XvX1",
+      "created": "2026-11-06 01:38:22",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 0.1674,
+      "upstream_cost": 0.1552
+    },
+    {
+      "local_id": 10086,
+      "upstream_id": 29562,
+      "agg_order_id": "ejbVbY",
+      "created": "2026-11-06 01:37:41",
+      "local_delay_seconds": 0.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 0.1674,
+      "upstream_cost": 0.1552
+    },
+    {
+      "local_id": 10085,
+      "upstream_id": 29561,
+      "agg_order_id": "Z34E4E",
+      "created": "2026-11-06 01:37:03",
+      "local_delay_seconds": 0.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 0.1674,
+      "upstream_cost": 0.1552
+    },
+    {
+      "local_id": 10084,
+      "upstream_id": 29462,
+      "agg_order_id": "XpR7kp",
+      "created": "2026-11-05 23:04:34",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 0.1674,
+      "upstream_cost": 0.1552
+    },
+    {
+      "local_id": 10083,
+      "upstream_id": 29451,
+      "agg_order_id": "mQOg45",
+      "created": "2026-11-05 22:50:23",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 4.8,
+      "upstream_cost": 3.4493
+    },
+    {
+      "local_id": 10082,
+      "upstream_id": 29448,
+      "agg_order_id": "JqWM3L",
+      "created": "2026-11-05 22:45:51",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 7.2,
+      "upstream_cost": 5.174
+    },
+    {
+      "local_id": 10081,
+      "upstream_id": 29384,
+      "agg_order_id": "5j1m5e",
+      "created": "2026-11-05 21:33:32",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 0.1395,
+      "upstream_cost": 0.1294
+    },
+    {
+      "local_id": 10080,
+      "upstream_id": 29376,
+      "agg_order_id": "VkmLLb",
+      "created": "2026-11-05 21:23:12",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 0.6435,
+      "upstream_cost": 0.6209
+    },
+    {
+      "local_id": 10079,
+      "upstream_id": 29362,
+      "agg_order_id": "1QYld5",
+      "created": "2026-11-05 21:06:23",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 0.1395,
+      "upstream_cost": 0.1294
+    },
+    {
+      "local_id": 10078,
+      "upstream_id": 29361,
+      "agg_order_id": "mQOadp",
+      "created": "2026-11-05 21:06:15",
+      "local_delay_seconds": 1.0,
+      "same_account": true,
+      "same_count": true,
+      "local_price": 0.1674,
+      "upstream_cost": 0.1552
+    }
+  ],
+  "unmatched_upstream": [
+    {
+      "upstream_id": 29664,
+      "agg_order_id": null,
+      "status": "REFUND",
+      "created": "2026-11-06 10:49:52",
+      "updated": "2026-11-06 10:49:57",
+      "cost": 2.9319,
+      "same_account_and_app_orders": [
+        {
+          "upstream_id": 29676,
+          "agg_order_id": "XpRgb3",
+          "created": "2026-11-06 11:02:26",
+          "gap_seconds": 754.0
+        }
+      ]
+    },
+    {
+      "upstream_id": 29563,
+      "agg_order_id": null,
+      "status": "REFUND",
+      "created": "2026-11-06 01:38:07",
+      "updated": "2026-11-06 01:38:12",
+      "cost": 0.1552,
+      "same_account_and_app_orders": [
+        {
+          "upstream_id": 29564,
+          "agg_order_id": "25XvX1",
+          "created": "2026-11-06 01:38:22",
+          "gap_seconds": 15.0
+        }
+      ]
+    }
+  ],
+  "unmatched_upstream_displayed_cost_sum": "3.0871",
+  "local_not_in_upstream_page": [
+    {
+      "local_id": 10077,
+      "agg_order_id": "4p741P"
+    },
+    {
+      "local_id": 10076,
+      "agg_order_id": "ppoGPm"
+    }
+  ]
+}

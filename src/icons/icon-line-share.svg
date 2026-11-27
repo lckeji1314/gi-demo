@@ -1,0 +1,13 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad-share" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#22C55E;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#16A34A;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <circle cx="512" cy="512" r="480" fill="url(#grad-share)"/>
+  <circle cx="512" cy="320" r="96" fill="#FFFFFF"/>
+  <circle cx="320" cy="608" r="96" fill="#FFFFFF"/>
+  <circle cx="704" cy="608" r="96" fill="#FFFFFF"/>
+  <path d="M512 416v96M440 576l72-40M584 576l-72-40" stroke="#22C55E" stroke-width="32" stroke-linecap="round"/>
+</svg>

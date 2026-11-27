@@ -1,0 +1,41 @@
+@media (width <= 768px) {
+  .gi-mobile-tabs.arco-tabs {
+    min-width: 0;
+
+    .arco-tabs-nav {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .arco-tabs-nav-button {
+      display: none;
+    }
+
+    .arco-tabs-nav-tab {
+      min-width: 0;
+      overflow: auto hidden;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+
+      &::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
+    }
+
+    .arco-tabs-nav-tab-list {
+      display: inline-flex;
+      min-width: max-content;
+      transform: none !important;
+      transition: none;
+    }
+
+    .arco-tabs-nav-tab-list > .arco-tabs-tab {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+  }
+}

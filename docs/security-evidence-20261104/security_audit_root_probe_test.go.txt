@@ -1,0 +1,73 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/go-chi/chi/v5"
+)
+
+// Audit-only probes. No real database, deployed service, or upstream is used.
+func TestSecurityAuditRouteInventory(t *testing.T) {
+	app := &App{Router: chi.NewRouter(), AuthService: &AuthService{}}
+	app.Router.Handle("/ws", http.HandlerFunc(wsHandler))
+	app.Router.Handle("/uploads/*", uploadsFileServer())
+	app.setupRoutes()
+	type route struct { Method string `json:"method"`; Path string `json:"path"` }
+	rows := []route{}
+	err := chi.Walk(app.Router, func(method, path string, _ http.Handler, _ ...func(http.Handler) http.Handler) error {
+		rows = append(rows, route{method, path})
+		return nil
+	})
+	if err != nil { t.Fatal(err) }
+	sort.Slice(rows, func(i, j int) bool { return rows[i].Path+rows[i].Method < rows[j].Path+rows[j].Method })
+	data, err := json.MarshalIndent(rows, "", "  ")
+	if err != nil { t.Fatal(err) }
+	if err = os.WriteFile(filepath.Join("docs", "security-route-inventory-20261104.json"), append(data, '\n'), 0644); err != nil { t.Fatal(err) }
+	t.Logf("Registered method/path entries: %d (wildcard methods expanded by chi; not an authorization verdict)", len(rows))
+}
+
+func TestSecurityAuditSensitiveRoutesRejectAnonymous(t *testing.T) {
+	router := publicDownloadTestRouter()
+	for _, tc := range []struct { method, path string }{
+		{"GET", "/api/system/interface/getList"},
+		{"GET", "/api/extras/tickets/list"},
+		{"POST", "/api/extras/tickets/reply"},
+		{"POST", "/api/extras/tickets/delete"},
+		{"POST", "/api/system/config/updateBatch"},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, httptest.NewRequest(tc.method, tc.path, strings.NewReader("{}")))
+			if w.Code != http.StatusUnauthorized { t.Fatalf("expected 401, got %d", w.Code) }
+		})
+	}
+}
+
+func TestSecurityAuditAdminBoundaryRejectsSimilarRole(t *testing.T) {
+	for _, role := range []string{"role_user", "role_admin_readonly"} {
+		t.Run(role, func(t *testing.T) {
+			mock := xtTestDB(t)
+			previous := UserCache
+			UserCache = NewRedisJSONCache[string, *CachedUserInfo](-1, "security-audit-role", time.Minute)
+			t.Cleanup(func() { UserCache = previous })
+			mock.ExpectQuery("SELECT name, avatar, roles, permissions, active, .* FROM lc_study_user WHERE uid = \\? LIMIT 1").WithArgs(int64(2)).WillReturnRows(sqlmock.NewRows([]string{"roles"}).AddRow(role))
+			called := false
+			h := adminAuthMiddleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { called = true }))
+			r := httptest.NewRequest("GET", "/api/system/interface/getList", nil)
+			r = r.WithContext(context.WithValue(r.Context(), "userID", int64(2)))
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			if called || w.Code != http.StatusForbidden { t.Fatalf("non-admin passed boundary: %d", w.Code) }
+		})
+	}
+}

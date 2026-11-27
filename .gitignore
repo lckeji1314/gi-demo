@@ -1,0 +1,64 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+.DS_Store
+dist
+dist-ssr
+coverage
+*.local
+.env
+.env.*
+!.env.example
+*.pem
+*.sql
+!scripts/create_passkey_table.sql
+lint_*.txt
+gi-demo
+
+/cypress/videos/
+/cypress/screenshots/
+
+# Editor directories and files
+# .vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+.stylelintcache
+
+# Local tooling, caches, and recovery data
+/.codex/
+/.gocache/
+/.pnpm-store/
+/recovery/
+/.claude/settings.local.json
+/.claude/review-tools/
+__pycache__/
+*.pyc
+
+# Local compiled executables
+/go-api.exe
+/lcstudy
+
+# Local scratch files and generated audit inventories
+/.tmp-*
+/code-audit-function-inventory.json
+/functions.txt
+/patch1.txt
+/Untitled
+/gi-demo@1.0.0
+/npm
+/pnpm
+/vite
+/v0.39.0+

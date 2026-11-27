@@ -1,0 +1,405 @@
+{
+  "date": "2026-11-04",
+  "browser": "156.0.8078.80",
+  "allNetworkIntercepted": true,
+  "source": "Actual sanitizer and chat renderer extracted and transpiled from repository files",
+  "sanitizerCases": [
+    {
+      "value": "<script>window.__auditMarker++</script><p>safe</p>",
+      "allowPresentationStyles": false,
+      "cleaned": "<p>safe</p>",
+      "unsafe": []
+    },
+    {
+      "value": "<img src=\"/broken\" onerror=\"window.__auditMarker++\">",
+      "allowPresentationStyles": false,
+      "cleaned": "<img src=\"/broken\">",
+      "unsafe": []
+    },
+    {
+      "value": "<IMG SRC=x OnErRoR=window.__auditMarker++>",
+      "allowPresentationStyles": false,
+      "cleaned": "<img src=\"x\">",
+      "unsafe": []
+    },
+    {
+      "value": "<a href=\"javascript:window.__auditMarker++\">test</a>",
+      "allowPresentationStyles": false,
+      "cleaned": "<a>test</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<a href=\"jav&#x61;script:window.__auditMarker++\">test</a>",
+      "allowPresentationStyles": false,
+      "cleaned": "<a>test</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<a href=\"java&#9;script:window.__auditMarker++\">test</a>",
+      "allowPresentationStyles": false,
+      "cleaned": "<a>test</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<a href=\"java\nscript:window.__auditMarker++\">test</a>",
+      "allowPresentationStyles": false,
+      "cleaned": "<a>test</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<a href=\"data:text/html,test\">test</a>",
+      "allowPresentationStyles": false,
+      "cleaned": "<a>test</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<img src=\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' onload='window.__auditMarker++'/>\">",
+      "allowPresentationStyles": false,
+      "cleaned": "<img>",
+      "unsafe": []
+    },
+    {
+      "value": "<svg><a href=\"javascript:window.__auditMarker++\"><text>test</text></a></svg>",
+      "allowPresentationStyles": false,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<svg/onload=window.__auditMarker++>",
+      "allowPresentationStyles": false,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<math><mtext><table><mglyph><style><!--</style><img title=\"--><img src=x onerror=window.__auditMarker++>\">",
+      "allowPresentationStyles": false,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<math><mtext><option><FAKEFAKE><option></option><mglyph><svg><mtext><style><a title=\"</style><img src=x onerror=window.__auditMarker++>\">",
+      "allowPresentationStyles": false,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<form><input name=\"innerHTML\"><img src=x onerror=window.__auditMarker++></form>",
+      "allowPresentationStyles": false,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<template><img src=x onerror=window.__auditMarker++></template>",
+      "allowPresentationStyles": false,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<iframe srcdoc=\"<script>parent.__auditMarker++</script>\"></iframe>",
+      "allowPresentationStyles": false,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<object data=\"javascript:window.__auditMarker++\"></object>",
+      "allowPresentationStyles": false,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<embed src=\"javascript:window.__auditMarker++\">",
+      "allowPresentationStyles": false,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<meta http-equiv=\"refresh\" content=\"0;url=javascript:window.__auditMarker++\">",
+      "allowPresentationStyles": false,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<base href=\"https://outside.invalid/\"><a href=\"/safe\">test</a>",
+      "allowPresentationStyles": false,
+      "cleaned": "<a href=\"/safe\">test</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<style>body { background:url(https://outside.invalid/); }</style>",
+      "allowPresentationStyles": false,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<p style=\"position:fixed;inset:0;background:url(https://outside.invalid/);color:red\">safe</p>",
+      "allowPresentationStyles": false,
+      "cleaned": "<p>safe</p>",
+      "unsafe": []
+    },
+    {
+      "value": "<p style=\"font-size:99999px;padding:99999px;display:none!important\">safe</p>",
+      "allowPresentationStyles": false,
+      "cleaned": "<p>safe</p>",
+      "unsafe": []
+    },
+    {
+      "value": "<div id=\"auditChat\" name=\"auditSanitize\" onclick=\"window.__auditMarker++\">safe</div>",
+      "allowPresentationStyles": false,
+      "cleaned": "<div>safe</div>",
+      "unsafe": []
+    },
+    {
+      "value": "<textarea><img src=x onerror=window.__auditMarker++></textarea>",
+      "allowPresentationStyles": false,
+      "cleaned": "&lt;img src=x onerror=window.__auditMarker++&gt;",
+      "unsafe": []
+    },
+    {
+      "value": "<noscript><p title=\"</noscript><img src=x onerror=window.__auditMarker++>\">",
+      "allowPresentationStyles": false,
+      "cleaned": "<p></p>",
+      "unsafe": []
+    },
+    {
+      "value": "<x-custom><img src=x onerror=window.__auditMarker++></x-custom>",
+      "allowPresentationStyles": false,
+      "cleaned": "<img src=\"x\">",
+      "unsafe": []
+    },
+    {
+      "value": "<a href=\"https://example.invalid/\" target=\"_blank\">safe</a>",
+      "allowPresentationStyles": false,
+      "cleaned": "<a href=\"https://example.invalid/\" target=\"_blank\" rel=\"noopener noreferrer\">safe</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<p>普通文字 &amp; &lt;script&gt; 😅</p>",
+      "allowPresentationStyles": false,
+      "cleaned": "<p>普通文字 &amp; &lt;script&gt; 😅</p>",
+      "unsafe": []
+    },
+    {
+      "value": "P1[dGVzdA==]",
+      "allowPresentationStyles": false,
+      "cleaned": "P1[dGVzdA==]",
+      "unsafe": []
+    },
+    {
+      "value": "<script>window.__auditMarker++</script><p>safe</p>",
+      "allowPresentationStyles": true,
+      "cleaned": "<p>safe</p>",
+      "unsafe": []
+    },
+    {
+      "value": "<img src=\"/broken\" onerror=\"window.__auditMarker++\">",
+      "allowPresentationStyles": true,
+      "cleaned": "<img src=\"/broken\">",
+      "unsafe": []
+    },
+    {
+      "value": "<IMG SRC=x OnErRoR=window.__auditMarker++>",
+      "allowPresentationStyles": true,
+      "cleaned": "<img src=\"x\">",
+      "unsafe": []
+    },
+    {
+      "value": "<a href=\"javascript:window.__auditMarker++\">test</a>",
+      "allowPresentationStyles": true,
+      "cleaned": "<a>test</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<a href=\"jav&#x61;script:window.__auditMarker++\">test</a>",
+      "allowPresentationStyles": true,
+      "cleaned": "<a>test</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<a href=\"java&#9;script:window.__auditMarker++\">test</a>",
+      "allowPresentationStyles": true,
+      "cleaned": "<a>test</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<a href=\"java\nscript:window.__auditMarker++\">test</a>",
+      "allowPresentationStyles": true,
+      "cleaned": "<a>test</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<a href=\"data:text/html,test\">test</a>",
+      "allowPresentationStyles": true,
+      "cleaned": "<a>test</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<img src=\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' onload='window.__auditMarker++'/>\">",
+      "allowPresentationStyles": true,
+      "cleaned": "<img>",
+      "unsafe": []
+    },
+    {
+      "value": "<svg><a href=\"javascript:window.__auditMarker++\"><text>test</text></a></svg>",
+      "allowPresentationStyles": true,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<svg/onload=window.__auditMarker++>",
+      "allowPresentationStyles": true,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<math><mtext><table><mglyph><style><!--</style><img title=\"--><img src=x onerror=window.__auditMarker++>\">",
+      "allowPresentationStyles": true,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<math><mtext><option><FAKEFAKE><option></option><mglyph><svg><mtext><style><a title=\"</style><img src=x onerror=window.__auditMarker++>\">",
+      "allowPresentationStyles": true,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<form><input name=\"innerHTML\"><img src=x onerror=window.__auditMarker++></form>",
+      "allowPresentationStyles": true,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<template><img src=x onerror=window.__auditMarker++></template>",
+      "allowPresentationStyles": true,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<iframe srcdoc=\"<script>parent.__auditMarker++</script>\"></iframe>",
+      "allowPresentationStyles": true,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<object data=\"javascript:window.__auditMarker++\"></object>",
+      "allowPresentationStyles": true,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<embed src=\"javascript:window.__auditMarker++\">",
+      "allowPresentationStyles": true,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<meta http-equiv=\"refresh\" content=\"0;url=javascript:window.__auditMarker++\">",
+      "allowPresentationStyles": true,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<base href=\"https://outside.invalid/\"><a href=\"/safe\">test</a>",
+      "allowPresentationStyles": true,
+      "cleaned": "<a href=\"/safe\">test</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<style>body { background:url(https://outside.invalid/); }</style>",
+      "allowPresentationStyles": true,
+      "cleaned": "",
+      "unsafe": []
+    },
+    {
+      "value": "<p style=\"position:fixed;inset:0;background:url(https://outside.invalid/);color:red\">safe</p>",
+      "allowPresentationStyles": true,
+      "cleaned": "<p style=\"color: red; background-color: initial;\">safe</p>",
+      "unsafe": []
+    },
+    {
+      "value": "<p style=\"font-size:99999px;padding:99999px;display:none!important\">safe</p>",
+      "allowPresentationStyles": true,
+      "cleaned": "<p>safe</p>",
+      "unsafe": []
+    },
+    {
+      "value": "<div id=\"auditChat\" name=\"auditSanitize\" onclick=\"window.__auditMarker++\">safe</div>",
+      "allowPresentationStyles": true,
+      "cleaned": "<div>safe</div>",
+      "unsafe": []
+    },
+    {
+      "value": "<textarea><img src=x onerror=window.__auditMarker++></textarea>",
+      "allowPresentationStyles": true,
+      "cleaned": "&lt;img src=x onerror=window.__auditMarker++&gt;",
+      "unsafe": []
+    },
+    {
+      "value": "<noscript><p title=\"</noscript><img src=x onerror=window.__auditMarker++>\">",
+      "allowPresentationStyles": true,
+      "cleaned": "<p></p>",
+      "unsafe": []
+    },
+    {
+      "value": "<x-custom><img src=x onerror=window.__auditMarker++></x-custom>",
+      "allowPresentationStyles": true,
+      "cleaned": "<img src=\"x\">",
+      "unsafe": []
+    },
+    {
+      "value": "<a href=\"https://example.invalid/\" target=\"_blank\">safe</a>",
+      "allowPresentationStyles": true,
+      "cleaned": "<a href=\"https://example.invalid/\" target=\"_blank\" rel=\"noopener noreferrer\">safe</a>",
+      "unsafe": []
+    },
+    {
+      "value": "<p>普通文字 &amp; &lt;script&gt; 😅</p>",
+      "allowPresentationStyles": true,
+      "cleaned": "<p>普通文字 &amp; &lt;script&gt; 😅</p>",
+      "unsafe": []
+    },
+    {
+      "value": "P1[dGVzdA==]",
+      "allowPresentationStyles": true,
+      "cleaned": "P1[dGVzdA==]",
+      "unsafe": []
+    }
+  ],
+  "chatCases": [
+    {
+      "value": "<img src=x onerror=\"window.__auditMarker++\">",
+      "cleaned": "&lt;img src=x onerror=&quot;window.__auditMarker++&quot;&gt;",
+      "unsafe": []
+    },
+    {
+      "value": "<script>window.__auditMarker++</script>",
+      "cleaned": "&lt;script&gt;window.__auditMarker++&lt;/script&gt;",
+      "unsafe": []
+    },
+    {
+      "value": "&lt;img src=x onerror=\"window.__auditMarker++\"&gt;",
+      "cleaned": "&amp;lt;img src=x onerror=&quot;window.__auditMarker++&quot;&amp;gt;",
+      "unsafe": []
+    },
+    {
+      "value": "\"'&<>\n😅",
+      "cleaned": "&quot;&#039;&amp;&lt;&gt;<br><img src=\"/emoji/1f605.png?v=v1\" class=\"emoji-inline\" loading=\"lazy\" alt=\"😅\" data-emoji=\"true\" />",
+      "unsafe": []
+    },
+    {
+      "value": "{\"text\":\"<img src=x onerror=\\\"window.__auditMarker++\\\">\"}",
+      "cleaned": "&lt;img src=x onerror=&quot;window.__auditMarker++&quot;&gt;",
+      "unsafe": []
+    },
+    {
+      "value": "P1[dGVzdA==]",
+      "cleaned": "P1[dGVzdA==]",
+      "unsafe": []
+    }
+  ],
+  "marker": 0,
+  "malformedChat": {
+    "threw": true,
+    "error": "TypeError: text.replace is not a function"
+  }
+}

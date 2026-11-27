@@ -1,0 +1,12 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad-pass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#22C55E;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#16A34A;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <circle cx="512" cy="512" r="480" fill="url(#grad-pass)"/>
+  <rect x="256" y="416" width="256" height="320" rx="32" fill="#FFFFFF"/>
+  <path d="M384 288c-70.69 0-128 57.31-128 128v64h256v-64c0-70.69-57.31-128-128-128z" fill="#FFFFFF"/>
+  <circle cx="384" cy="448" r="48" fill="#22C55E"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad-time" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#EC4899;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#DB2777;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <circle cx="512" cy="512" r="480" fill="url(#grad-time)"/>
+  <circle cx="512" cy="512" r="320" fill="#FFFFFF"/>
+  <circle cx="512" cy="512" r="256" fill="#EC4899" opacity="0.2"/>
+  <path d="M512 320v192M512 512h128" stroke="#EC4899" stroke-width="64" stroke-linecap="round"/>
+  <circle cx="512" cy="512" r="32" fill="#EC4899"/>
+</svg>

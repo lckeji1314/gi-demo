@@ -1,0 +1,2366 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/agent/user/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/agent/user/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/agent/user/getDetail"
+  },
+  {
+    "method": "GET",
+    "path": "/api/agent/user/getList"
+  },
+  {
+    "method": "GET",
+    "path": "/api/agent/user/getgradeList"
+  },
+  {
+    "method": "GET",
+    "path": "/api/agent/user/kuahu/check"
+  },
+  {
+    "method": "POST",
+    "path": "/api/agent/user/kuahu/recharge"
+  },
+  {
+    "method": "POST",
+    "path": "/api/agent/user/recharge"
+  },
+  {
+    "method": "POST",
+    "path": "/api/agent/user/update"
+  },
+  {
+    "method": "POST",
+    "path": "/api/agent/user/upgrade"
+  },
+  {
+    "method": "POST",
+    "path": "/api/campus-sports/pojie/account/verify"
+  },
+  {
+    "method": "POST",
+    "path": "/api/campus-sports/pojie/order/add"
+  },
+  {
+    "method": "GET",
+    "path": "/api/campus-sports/pojie/order/detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/campus-sports/pojie/order/face-link"
+  },
+  {
+    "method": "GET",
+    "path": "/api/campus-sports/pojie/order/logs"
+  },
+  {
+    "method": "POST",
+    "path": "/api/campus-sports/pojie/order/quote"
+  },
+  {
+    "method": "POST",
+    "path": "/api/campus-sports/pojie/order/refund"
+  },
+  {
+    "method": "POST",
+    "path": "/api/campus-sports/pojie/order/sync"
+  },
+  {
+    "method": "GET",
+    "path": "/api/campus-sports/pojie/orders"
+  },
+  {
+    "method": "GET",
+    "path": "/api/campus-sports/pojie/projects"
+  },
+  {
+    "method": "GET",
+    "path": "/api/campus-sports/pojie/schools"
+  },
+  {
+    "method": "GET",
+    "path": "/api/campus-sports/pojie/settings"
+  },
+  {
+    "method": "POST",
+    "path": "/api/campus-sports/pojie/ticket/add"
+  },
+  {
+    "method": "GET",
+    "path": "/api/campus-sports/pojie/ticket/detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/campus-sports/pojie/ticket/reply"
+  },
+  {
+    "method": "GET",
+    "path": "/api/campus-sports/pojie/tickets"
+  },
+  {
+    "method": "POST",
+    "path": "/api/chat/uploadFile"
+  },
+  {
+    "method": "POST",
+    "path": "/api/chat/uploadImage"
+  },
+  {
+    "method": "GET",
+    "path": "/api/common/dict/getDictData"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/addComment"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/batchOperation"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/bindWx"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/buPapers"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/changeStatus"
+  },
+  {
+    "method": "GET",
+    "path": "/api/cop_order/config"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/delete"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/edit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/cop_order/getAsyncTask"
+  },
+  {
+    "method": "GET",
+    "path": "/api/cop_order/getCommentList"
+  },
+  {
+    "method": "GET",
+    "path": "/api/cop_order/getLog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/cop_order/getNotice"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/getPhoneInfo"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/getSchoolList"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/getWxPush"
+  },
+  {
+    "method": "GET",
+    "path": "/api/cop_order/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/nowCheck"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/querySourceOrder"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/searchPoi"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/updataOrder"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cop_order/useShowDoc"
+  },
+  {
+    "method": "GET",
+    "path": "/api/extras/logs/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/extras/physical-mall/order/after-sale"
+  },
+  {
+    "method": "POST",
+    "path": "/api/extras/physical-mall/order/create"
+  },
+  {
+    "method": "GET",
+    "path": "/api/extras/physical-mall/order/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/extras/physical-mall/order/pay"
+  },
+  {
+    "method": "POST",
+    "path": "/api/extras/physical-mall/order/preorder"
+  },
+  {
+    "method": "GET",
+    "path": "/api/extras/physical-mall/product/list"
+  },
+  {
+    "method": "GET",
+    "path": "/api/extras/plugins/download/{fileName}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/extras/plugins/list"
+  },
+  {
+    "method": "GET",
+    "path": "/api/extras/price-description/list"
+  },
+  {
+    "method": "GET",
+    "path": "/api/extras/recent-updates/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/extras/tickets/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/extras/tickets/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/extras/tickets/reply"
+  },
+  {
+    "method": "POST",
+    "path": "/api/gallery/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/gallery/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/gallery/upload/complete"
+  },
+  {
+    "method": "POST",
+    "path": "/api/gallery/uploadAvatar/complete"
+  },
+  {
+    "method": "POST",
+    "path": "/api/gallery/uploadAvatar"
+  },
+  {
+    "method": "POST",
+    "path": "/api/gallery/upload"
+  },
+  {
+    "method": "GET",
+    "path": "/api/juzi/drill"
+  },
+  {
+    "method": "GET",
+    "path": "/api/juzi/info"
+  },
+  {
+    "method": "POST",
+    "path": "/api/juzi/order/add"
+  },
+  {
+    "method": "GET",
+    "path": "/api/juzi/order/detail"
+  },
+  {
+    "method": "GET",
+    "path": "/api/juzi/order/facerecord"
+  },
+  {
+    "method": "GET",
+    "path": "/api/juzi/order/logs"
+  },
+  {
+    "method": "POST",
+    "path": "/api/juzi/order/password"
+  },
+  {
+    "method": "POST",
+    "path": "/api/juzi/order/quote"
+  },
+  {
+    "method": "POST",
+    "path": "/api/juzi/order/recover"
+  },
+  {
+    "method": "POST",
+    "path": "/api/juzi/order/refund"
+  },
+  {
+    "method": "POST",
+    "path": "/api/juzi/order/renew/quote"
+  },
+  {
+    "method": "POST",
+    "path": "/api/juzi/order/renew"
+  },
+  {
+    "method": "POST",
+    "path": "/api/juzi/order/status"
+  },
+  {
+    "method": "POST",
+    "path": "/api/juzi/order/sync"
+  },
+  {
+    "method": "GET",
+    "path": "/api/juzi/orders"
+  },
+  {
+    "method": "GET",
+    "path": "/api/juzi/projects"
+  },
+  {
+    "method": "GET",
+    "path": "/api/juzi/schools"
+  },
+  {
+    "method": "GET",
+    "path": "/api/juzi/settings"
+  },
+  {
+    "method": "GET",
+    "path": "/api/killer_sports/config"
+  },
+  {
+    "method": "POST",
+    "path": "/api/killer_sports/order/add"
+  },
+  {
+    "method": "GET",
+    "path": "/api/killer_sports/order/detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/killer_sports/order/edit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/killer_sports/order/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/killer_sports/order/refund"
+  },
+  {
+    "method": "POST",
+    "path": "/api/killer_sports/order/status"
+  },
+  {
+    "method": "POST",
+    "path": "/api/killer_sports/order/sync"
+  },
+  {
+    "method": "GET",
+    "path": "/api/killer_sports/query_price"
+  },
+  {
+    "method": "POST",
+    "path": "/api/lightning_order/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/lightning_order/add_ticket"
+  },
+  {
+    "method": "POST",
+    "path": "/api/lightning_order/change_status"
+  },
+  {
+    "method": "POST",
+    "path": "/api/lightning_order/change_task_time"
+  },
+  {
+    "method": "GET",
+    "path": "/api/lightning_order/config"
+  },
+  {
+    "method": "POST",
+    "path": "/api/lightning_order/delay_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/lightning_order/get_user_by_code"
+  },
+  {
+    "method": "POST",
+    "path": "/api/lightning_order/get_user_by_password"
+  },
+  {
+    "method": "GET",
+    "path": "/api/lightning_order/list"
+  },
+  {
+    "method": "GET",
+    "path": "/api/lightning_order/log"
+  },
+  {
+    "method": "POST",
+    "path": "/api/lightning_order/refund"
+  },
+  {
+    "method": "POST",
+    "path": "/api/lightning_order/send_code"
+  },
+  {
+    "method": "POST",
+    "path": "/api/lightning_order/update_plan"
+  },
+  {
+    "method": "GET",
+    "path": "/api/mall/config/get"
+  },
+  {
+    "method": "POST",
+    "path": "/api/mall/config/save"
+  },
+  {
+    "method": "POST",
+    "path": "/api/mall/unpaid_order/audit"
+  },
+  {
+    "method": "POST",
+    "path": "/api/mall/unpaid_order/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/mall/unpaid_order/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/mall/user_class/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/mall/user_class/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/mall/user_class/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/mall/user_class/update"
+  },
+  {
+    "method": "GET",
+    "path": "/api/notice/list"
+  },
+  {
+    "method": "GET",
+    "path": "/api/order/categories"
+  },
+  {
+    "method": "GET",
+    "path": "/api/order/clear_cache"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/create"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/create_no_course"
+  },
+  {
+    "method": "GET",
+    "path": "/api/order/favorites/cids"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/order/favorites/{cid}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/favorites"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/batchDelete"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/batchImportRefresh"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/batchProcess"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/batchRefund"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/batch_refresh"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/batch_sync"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/convertSecondBrush"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/editOrder"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/feedback"
+  },
+  {
+    "method": "GET",
+    "path": "/api/order/list/logStream"
+  },
+  {
+    "method": "GET",
+    "path": "/api/order/list/orderEditInfo"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/pause"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/process"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/queryLog"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/refresh"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/resetCycle"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/resetDuration"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/resetScore"
+  },
+  {
+    "method": "GET",
+    "path": "/api/order/list/simpleList"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/updateDockStatus"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/updatePassword"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/updateProgress"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/updateStatus"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/list/updateYidAndSuccess"
+  },
+  {
+    "method": "GET",
+    "path": "/api/order/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/match_create"
+  },
+  {
+    "method": "GET",
+    "path": "/api/order/product/detail"
+  },
+  {
+    "method": "GET",
+    "path": "/api/order/products"
+  },
+  {
+    "method": "POST",
+    "path": "/api/order/query"
+  },
+  {
+    "method": "GET",
+    "path": "/api/orders/logs/stream"
+  },
+  {
+    "method": "GET",
+    "path": "/api/paper/config"
+  },
+  {
+    "method": "POST",
+    "path": "/api/paper/dedup/count-words"
+  },
+  {
+    "method": "POST",
+    "path": "/api/paper/dedup/file"
+  },
+  {
+    "method": "POST",
+    "path": "/api/paper/dedup/text-aigc"
+  },
+  {
+    "method": "POST",
+    "path": "/api/paper/dedup/text-rewrite"
+  },
+  {
+    "method": "GET",
+    "path": "/api/paper/orders/download"
+  },
+  {
+    "method": "POST",
+    "path": "/api/paper/orders/generate-proposal"
+  },
+  {
+    "method": "POST",
+    "path": "/api/paper/orders/generate-task"
+  },
+  {
+    "method": "GET",
+    "path": "/api/paper/orders/outline"
+  },
+  {
+    "method": "GET",
+    "path": "/api/paper/orders"
+  },
+  {
+    "method": "POST",
+    "path": "/api/paper/orders"
+  },
+  {
+    "method": "POST",
+    "path": "/api/paper/outline/generate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/paper/outline/status"
+  },
+  {
+    "method": "POST",
+    "path": "/api/paper/para-edit"
+  },
+  {
+    "method": "POST",
+    "path": "/api/paper/templates/upload"
+  },
+  {
+    "method": "GET",
+    "path": "/api/paper/templates"
+  },
+  {
+    "method": "POST",
+    "path": "/api/paper/templates"
+  },
+  {
+    "method": "POST",
+    "path": "/api/paper/titles/generate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/pledge/class/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/pledge/class/pledge"
+  },
+  {
+    "method": "POST",
+    "path": "/api/pledge/class/purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/recharge/bonus-rules"
+  },
+  {
+    "method": "GET",
+    "path": "/api/recharge/info"
+  },
+  {
+    "method": "GET",
+    "path": "/api/recharge/notify"
+  },
+  {
+    "method": "POST",
+    "path": "/api/recharge/notify"
+  },
+  {
+    "method": "GET",
+    "path": "/api/recharge/orders"
+  },
+  {
+    "method": "POST",
+    "path": "/api/recharge/repair"
+  },
+  {
+    "method": "GET",
+    "path": "/api/recharge/status"
+  },
+  {
+    "method": "POST",
+    "path": "/api/recharge/submit"
+  },
+  {
+    "method": "POST",
+    "path": "/api/shop/check"
+  },
+  {
+    "method": "POST",
+    "path": "/api/shop/create"
+  },
+  {
+    "method": "POST",
+    "path": "/api/shop/fix"
+  },
+  {
+    "method": "GET",
+    "path": "/api/shop/init"
+  },
+  {
+    "method": "POST",
+    "path": "/api/shop/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/shop/pay/get-url"
+  },
+  {
+    "method": "GET",
+    "path": "/api/shop/pay/notify"
+  },
+  {
+    "method": "POST",
+    "path": "/api/shop/pay/poll"
+  },
+  {
+    "method": "POST",
+    "path": "/api/shop/query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/shop/update-progress"
+  },
+  {
+    "method": "GET",
+    "path": "/api/statistics/orders"
+  },
+  {
+    "method": "GET",
+    "path": "/api/sync/log/search"
+  },
+  {
+    "method": "GET",
+    "path": "/api/sync/log/stream"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/category/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/category/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/category/getList"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/category/update"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/class/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/class/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/class/getList"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/class/quickUpdate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/class/toggleFields"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/class/update"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/config/cop/"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/config/cop/save"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/config/getList"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/config/paper/"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/config/paper/save"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/config/public"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/config/s3/status"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/config/s3/test"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/config/sports/"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/config/sports/save"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/config/updateBatch"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/config/youyou/"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/config/youyou/save"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/cron-task/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/cron-task/reset-state"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/cron-task/save"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/grade/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/grade/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/grade/getList"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/grade/update"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/interface/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/interface/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/interface/getList"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/interface/update"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/menu/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/menu/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/menu/getList"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/menu/update"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/notice/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/notice/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/notice/getList"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/notice/update"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/physical-mall/order/adjust-price"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/physical-mall/order/after-sale/audit"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/physical-mall/order/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/physical-mall/order/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/physical-mall/order/ship"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/physical-mall/order/update-status"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/physical-mall/product/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/physical-mall/product/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/physical-mall/product/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/physical-mall/product/update"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/physical-mall/product/upload"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/pledge/config/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/pledge/config/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/pledge/config/fenlei/options"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/pledge/config/getList"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/pledge/config/update"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/pledge/order/add-single"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/pledge/order/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/pledge/order/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/pledge/order/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/plugin/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/plugin/download/{fileName}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/plugin/getList"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/plugin/update"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/plugin/upload"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/push-qrcode"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/recharge-log/"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/recharge-log/callback"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/sync-task/delete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/sync-task/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/sync-task/save"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/wk/tpl/delete"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/wk/tpl/dryrun"
+  },
+  {
+    "method": "GET",
+    "path": "/api/system/wk/tpl/getList"
+  },
+  {
+    "method": "POST",
+    "path": "/api/system/wk/tpl/save"
+  },
+  {
+    "method": "GET",
+    "path": "/api/thunder/config"
+  },
+  {
+    "method": "POST",
+    "path": "/api/thunder/get_rule"
+  },
+  {
+    "method": "POST",
+    "path": "/api/thunder/order/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/thunder/order/auth_link"
+  },
+  {
+    "method": "POST",
+    "path": "/api/thunder/order/batch_edit_time"
+  },
+  {
+    "method": "POST",
+    "path": "/api/thunder/order/edit_time"
+  },
+  {
+    "method": "GET",
+    "path": "/api/thunder/order/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/thunder/order/logs"
+  },
+  {
+    "method": "POST",
+    "path": "/api/thunder/order/refund"
+  },
+  {
+    "method": "POST",
+    "path": "/api/upload/icon"
+  },
+  {
+    "method": "POST",
+    "path": "/api/upload/presign"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/disable2FA"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/forgotPassword/reset"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/forgotPassword/send"
+  },
+  {
+    "method": "GET",
+    "path": "/api/user/getUserInfo"
+  },
+  {
+    "method": "GET",
+    "path": "/api/user/getUserProfile"
+  },
+  {
+    "method": "GET",
+    "path": "/api/user/getUserRoutes"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/init2FA"
+  },
+  {
+    "method": "GET",
+    "path": "/api/user/login/captcha-required"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/login"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/logout"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/passkey/auth/options"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/passkey/auth/verify"
+  },
+  {
+    "method": "GET",
+    "path": "/api/user/passkey/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/passkey/register/options"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/passkey/register/verify"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/passkey/rename"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/passkey/revoke"
+  },
+  {
+    "method": "GET",
+    "path": "/api/user/passkey/status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/user/puzzle-captcha/new"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/puzzle-captcha/verify"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/refresh"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/register"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/sessions/revoke-others"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/sessions/revoke"
+  },
+  {
+    "method": "GET",
+    "path": "/api/user/sessions"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/toggleKey"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/updateIpWhitelist"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/updatePassword"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/updateProfile"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/updateUsername"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/verify2FACode"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/verify2FA"
+  },
+  {
+    "method": "POST",
+    "path": "/api/user/verifyAndUpdate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/createOrder"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/editOrder"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/feedback"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/getBalance"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/getClassList"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/getFeedback"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/getFenleiList"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/getRemarks"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/juzi_sport/api.php"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ldrun/api.php"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ldrun/api.php"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/pauseOrder"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/pojie/api.php"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/pojie/upstream.php"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/queryCourse"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/queryLocalLogStream"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/queryLog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/queryLogStream"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/queryOrderBatch"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/queryOrder"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/refreshOrder"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/sxdk/api.php"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/sxdk/api.php"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/updatePassword"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/w_api.php"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/w_api.php"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/xt/api.php"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/xt/api.php"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ydsj/api.php"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ydsj/api.php"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/bdlp/add_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/bdlp/check_record"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/bdlp/delay_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/bdlp/edit_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/bdlp/edit_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/bdlp/fast_delay"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/bdlp/get_order_cnt"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/bdlp/get_user_info"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/bdlp/get_zone"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/bdlp/refund"
+  },
+  {
+    "method": "GET",
+    "path": "/api/whale/bdlp/task_detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/bdlp/update_run_rule"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/change_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/whale/choice/const"
+  },
+  {
+    "method": "GET",
+    "path": "/api/whale/config"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/gd/add_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/gd/delay_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/gd/edit_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/gd/edit_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/gd/fast_delay"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/gd/get_order_cnt"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/gd/get_user_info"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/gd/get_zone"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/gd/refund"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/gd/search_tip"
+  },
+  {
+    "method": "GET",
+    "path": "/api/whale/gd/task_detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/gd/zone/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/gd/zone/detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/add_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/delay_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/edit_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/edit_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/fast_delay"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/get_order_cnt"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/get_user_info"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/get_user_info_by_code"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/get_zone"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/refund"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/search_tip"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/send_code"
+  },
+  {
+    "method": "GET",
+    "path": "/api/whale/keep/task_detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/zone/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/keep/zone/detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/order/add_ticket"
+  },
+  {
+    "method": "GET",
+    "path": "/api/whale/order/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/sdxy/add_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/sdxy/delay_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/sdxy/edit_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/sdxy/edit_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/sdxy/fast_delay"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/sdxy/get_order_cnt"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/sdxy/get_user_info"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/sdxy/refund"
+  },
+  {
+    "method": "GET",
+    "path": "/api/whale/sdxy/task_detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/sdxy/update_run_rule"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/sync_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/xbd/add_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/xbd/delay_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/xbd/edit_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/xbd/edit_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/xbd/fast_delay"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/xbd/get_order_cnt"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/xbd/get_user_info"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/xbd/get_zone"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/xbd/refund"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/xbd/search_tip"
+  },
+  {
+    "method": "GET",
+    "path": "/api/whale/xbd/task_detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/xbd/update_run_rule"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/xbd/zone/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/xbd/zone/detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ydsjxy/add_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ydsjxy/check_record"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ydsjxy/delay_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ydsjxy/edit_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ydsjxy/edit_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ydsjxy/fast_delay"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ydsjxy/get_gt"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ydsjxy/get_order_cnt"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ydsjxy/get_user_info"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ydsjxy/get_user_info_by_gt"
+  },
+  {
+    "method": "GET",
+    "path": "/api/whale/ydsjxy/get_user_info_by_gt_result"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ydsjxy/refund"
+  },
+  {
+    "method": "GET",
+    "path": "/api/whale/ydsjxy/task_detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ymty/add_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ymty/delay_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ymty/edit_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ymty/edit_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ymty/fast_delay"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ymty/get_captcha"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ymty/get_order_cnt"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ymty/get_user_info"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ymty/get_user_info_by_captcha"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ymty/refund"
+  },
+  {
+    "method": "GET",
+    "path": "/api/whale/ymty/task_detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ymty/update_run_rule"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ypsj/add_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ypsj/delay_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ypsj/edit_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ypsj/edit_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ypsj/fast_delay"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ypsj/get_order_cnt"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ypsj/get_user_info"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ypsj/get_zone"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ypsj/refund"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ypsj/search_tip"
+  },
+  {
+    "method": "GET",
+    "path": "/api/whale/ypsj/task_detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ypsj/update_run_rule"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ypsj/zone/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/ypsj/zone/detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/yyd/add_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/yyd/check_record"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/yyd/delay_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/yyd/edit_order"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/yyd/edit_task"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/yyd/fast_delay"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/yyd/get_order_cnt"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/yyd/get_user_info"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/yyd/refund"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/yyd/search_school"
+  },
+  {
+    "method": "GET",
+    "path": "/api/whale/yyd/task_detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/whale/yyd/update_run_rule"
+  },
+  {
+    "method": "POST",
+    "path": "/api/xingtu/account/verify"
+  },
+  {
+    "method": "POST",
+    "path": "/api/xingtu/activation/check"
+  },
+  {
+    "method": "POST",
+    "path": "/api/xingtu/activation/confirm"
+  },
+  {
+    "method": "POST",
+    "path": "/api/xingtu/order/add"
+  },
+  {
+    "method": "POST",
+    "path": "/api/xingtu/order/delete"
+  },
+  {
+    "method": "POST",
+    "path": "/api/xingtu/order/edit/quote"
+  },
+  {
+    "method": "POST",
+    "path": "/api/xingtu/order/edit"
+  },
+  {
+    "method": "POST",
+    "path": "/api/xingtu/order/quote"
+  },
+  {
+    "method": "POST",
+    "path": "/api/xingtu/order/sync"
+  },
+  {
+    "method": "GET",
+    "path": "/api/xingtu/orders"
+  },
+  {
+    "method": "GET",
+    "path": "/api/xingtu/projects"
+  },
+  {
+    "method": "GET",
+    "path": "/api/xingtu/schools"
+  },
+  {
+    "method": "GET",
+    "path": "/api/xingtu/settings"
+  },
+  {
+    "method": "POST",
+    "path": "/api/xingtu/ticket/add"
+  },
+  {
+    "method": "GET",
+    "path": "/api/xingtu/ticket/detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/xingtu/ticket/reply"
+  },
+  {
+    "method": "GET",
+    "path": "/api/xingtu/tickets"
+  },
+  {
+    "method": "GET",
+    "path": "/api/xingtu/tracks"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/config"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/dedup/document"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/dedup/download/{taskId}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/dedup/history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/dedup/status/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/dedup/text"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/format/download/{taskId}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/format/history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/format/status/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/format/submit"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/youyou/format/task/{taskId}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/gradproject/case/page"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/gradproject/case"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/gradproject/config"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/gradproject/description"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/gradproject/download/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/gradproject/generate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/gradproject/history"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/gradproject/outline/get"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/gradproject/outline/save"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/gradproject/paper/{taskId}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/gradproject/status/{taskId}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/internship/log/download/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/internship/log/generate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/internship/log/history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/internship/log/status/{taskId}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/internship/report/download/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/internship/report/generate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/internship/report/history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/internship/report/status/{taskId}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/internship/weekly/download/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/internship/weekly/generate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/internship/weekly/history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/internship/weekly/status/{taskId}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/literature/download/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/literature/generate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/literature/history"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/literature/keywords"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/literature/search-english"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/literature/search"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/literature/status/{taskId}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/youyou/literature/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/paper-management/{taskId}/generate-proposal"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/paper-management/{taskId}/generate-taskbook"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/paper-management/{taskId}/proposal-status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/paper-management/{taskId}/taskbook-status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/paper/download/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/paper/generate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/paper/list"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/paper/outline"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/paper/parse-proposal"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/paper/status/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/paper/titles"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/polish/document"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/polish/download/{taskId}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/polish/status/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/polish/text"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/ppt/download/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/ppt/generate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/ppt/history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/ppt/status/{taskId}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/ppt/templates"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/ppt/update-outline"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/ppt/upload"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/proposal/download/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/proposal/generate-by-file"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/proposal/generate-by-title"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/proposal/history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/proposal/status/{taskId}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/youyou/proposal/task/{taskId}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/taskbook/download/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/taskbook/generate-by-file"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/taskbook/generate-by-title"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/taskbook/history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/taskbook/status/{taskId}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/youyou/taskbook/task/{taskId}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/templates/create"
+  },
+  {
+    "method": "GET",
+    "path": "/api/youyou/templates/list"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/youyou/templates/{id}/cover"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/templates/{id}/parse-format"
+  },
+  {
+    "method": "POST",
+    "path": "/api/youyou/templates/{id}/upload-cover"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/youyou/templates/{id}"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/youyou/templates/{id}"
+  },
+  {
+    "method": "CONNECT",
+    "path": "/uploads/*"
+  },
+  {
+    "method": "DELETE",
+    "path": "/uploads/*"
+  },
+  {
+    "method": "GET",
+    "path": "/uploads/*"
+  },
+  {
+    "method": "HEAD",
+    "path": "/uploads/*"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/uploads/*"
+  },
+  {
+    "method": "PATCH",
+    "path": "/uploads/*"
+  },
+  {
+    "method": "POST",
+    "path": "/uploads/*"
+  },
+  {
+    "method": "PUT",
+    "path": "/uploads/*"
+  },
+  {
+    "method": "TRACE",
+    "path": "/uploads/*"
+  },
+  {
+    "method": "CONNECT",
+    "path": "/ws"
+  },
+  {
+    "method": "DELETE",
+    "path": "/ws"
+  },
+  {
+    "method": "GET",
+    "path": "/ws"
+  },
+  {
+    "method": "HEAD",
+    "path": "/ws"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/ws"
+  },
+  {
+    "method": "PATCH",
+    "path": "/ws"
+  },
+  {
+    "method": "POST",
+    "path": "/ws"
+  },
+  {
+    "method": "PUT",
+    "path": "/ws"
+  },
+  {
+    "method": "TRACE",
+    "path": "/ws"
+  }
+]

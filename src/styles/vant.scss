@@ -1,0 +1,86 @@
+:root {
+  --van-primary-color: rgb(var(--primary-6));
+  --van-success-color: rgb(var(--success-6));
+  --van-danger-color: rgb(var(--danger-6));
+  --van-warning-color: rgb(var(--warning-6));
+  --van-text-color: var(--color-text-1);
+  --van-text-color-2: var(--color-text-2);
+  --van-text-color-3: var(--color-text-3);
+  --van-text-link-color: rgb(var(--primary-6));
+  --van-active-color: var(--color-fill-2);
+  --van-border-color: var(--color-border-2);
+  --van-background: var(--color-bg-2);
+  --van-background-2: var(--color-bg-1);
+  --van-background-color: var(--color-bg-2);
+  --van-background-color-light: var(--color-bg-1);
+  --van-popup-background: var(--color-bg-1);
+  --van-cell-background: var(--color-bg-1);
+  --van-cell-text-color: var(--color-text-1);
+  --van-cell-label-color: var(--color-text-3);
+  --van-cell-value-color: var(--color-text-2);
+  --van-field-label-color: var(--color-text-2);
+  --van-field-input-text-color: var(--color-text-1);
+  --van-field-placeholder-text-color: var(--color-text-4);
+  --van-search-content-background: var(--color-fill-2);
+  --van-button-default-background: var(--color-fill-2);
+  --van-button-default-color: var(--color-text-2);
+  --van-button-default-border-color: var(--color-border-2);
+  --van-button-primary-background: rgb(var(--primary-6));
+  --van-button-primary-border-color: rgb(var(--primary-6));
+  --van-button-primary-color: var(--van-white, #fff);
+  --van-action-sheet-background: var(--color-bg-1);
+  --van-action-sheet-item-background: var(--color-bg-1);
+  --van-action-sheet-item-text-color: var(--color-text-1);
+  --van-action-sheet-header-text-color: var(--color-text-1);
+  --van-action-sheet-cancel-text-color: var(--color-text-2);
+  --van-action-sheet-cancel-padding-color: var(--color-fill-2);
+  --van-action-sheet-subname-color: var(--color-text-3);
+  --van-action-sheet-close-icon-color: var(--color-text-3);
+  --van-picker-background: var(--color-bg-1);
+  --van-picker-option-text-color: var(--color-text-1);
+  --van-picker-mask-color: transparent;
+  --van-picker-toolbar-background: var(--color-bg-1);
+  --van-calendar-background: var(--color-bg-1);
+  --van-calendar-popup-height: 80%;
+  --van-calendar-range-edge-background: rgb(var(--primary-6));
+  --van-calendar-range-middle-color: rgb(var(--primary-6));
+  --van-calendar-range-middle-background-opacity: 0.1;
+  --van-empty-description-color: var(--color-text-3);
+  --van-checkbox-border-color: var(--color-border-3);
+  --van-checkbox-checked-icon-color: rgb(var(--primary-6));
+  --van-overlay-background: rgb(var(--gray-10), 0.55);
+}
+
+.van-popup,
+.van-action-sheet {
+  color: var(--color-text-1);
+  background: var(--color-bg-1);
+}
+
+.van-action-sheet__gap {
+  background: var(--color-fill-2);
+}
+
+.van-action-sheet__header,
+.van-action-sheet__content,
+.van-action-sheet__item,
+.van-action-sheet__cancel {
+  color: var(--color-text-1);
+  background: var(--color-bg-1);
+}
+
+.van-action-sheet__item:active,
+.van-action-sheet__cancel:active,
+.van-button:active {
+  background: var(--color-fill-2);
+}
+
+.van-action-sheet__close {
+  color: var(--color-text-3);
+}
+
+.van-hairline--top::after,
+.van-hairline--bottom::after,
+.van-hairline--top-bottom::after {
+  border-color: var(--color-border-2);
+}

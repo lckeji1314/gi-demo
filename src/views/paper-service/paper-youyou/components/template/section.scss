@@ -1,0 +1,87 @@
+// 摘要 section 与其它 section 共享的样式（通过 @use 引入）
+.tpl-section {
+  .section-head {
+    margin-bottom: 16px;
+
+    h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--color-text-1);
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--color-text-3);
+    }
+  }
+
+  .mb-16 {
+    margin-bottom: 16px;
+  }
+
+  .mt-16 {
+    margin-top: 16px;
+  }
+
+  .preview-box {
+    padding: 16px;
+    margin-bottom: 24px;
+    background: var(--color-fill-1);
+    border: 1px solid var(--color-border-2);
+    border-radius: 8px;
+  }
+
+  .preview-text {
+    padding: 10px;
+    margin: 8px 0;
+    word-break: break-word;
+    background: var(--color-bg-1);
+    border: 1px dashed var(--color-border-2);
+    border-radius: 6px;
+  }
+
+  .space-tip {
+    font-size: 0.75rem;
+    color: rgb(var(--primary-6));
+    text-align: right;
+
+    &.top {
+      padding-top: 6px;
+      border-top: 1px dashed rgb(var(--primary-6));
+    }
+
+    &.bottom {
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgb(var(--primary-6));
+    }
+  }
+
+  .sub-block {
+    padding: 16px;
+    margin-bottom: 18px;
+    border: 1px solid var(--color-border-2);
+    border-radius: 8px;
+
+    h4 {
+      margin: 0 0 14px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-text-1);
+    }
+  }
+
+  .field-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .field-label {
+    font-size: 0.8125rem;
+    color: var(--color-text-2);
+  }
+}

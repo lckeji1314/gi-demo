@@ -1,0 +1,17 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad-recharge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F59E0B;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#D97706;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <circle cx="512" cy="512" r="480" fill="url(#grad-recharge)"/>
+  <circle cx="512" cy="512" r="320" fill="#FFFFFF"/>
+  <path d="M480 384h64v128h-64z" fill="#F59E0B"/>
+  <path d="M416 448h192v64H416z" fill="#F59E0B"/>
+  <path d="M464 512h96v64h-96z" fill="#F59E0B"/>
+  <circle cx="512" cy="384" r="24" fill="#F59E0B"/>
+  <circle cx="512" cy="640" r="24" fill="#F59E0B"/>
+  <path d="M480 384h64v128h-64z" fill="#F59E0B" opacity="0.3"/>
+  <path d="M416 448h192v64H416z" fill="#F59E0B" opacity="0.3"/>
+</svg>

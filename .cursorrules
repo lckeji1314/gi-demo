@@ -1,0 +1,149 @@
+# GI Demo 项目代码规范（Cursor 专用）
+
+## 项目概述与技术栈
+- Vue 3.5+（Composition API，优先 `<script setup lang="ts">`），构建工具 Vite 7。
+- TypeScript 5.9+ 严格模式，配置来自 `tsconfig.json` 与 `@vue/tsconfig`。
+- UI 使用 Arco Design Vue，状态管理 Pinia，路由 vue-router，工具库 xe-utils/dayjs/lodash-es 等。
+- 样式支持 SCSS/LESS，主题变量集中在 `src/styles`，SVG 走 `virtual:svg-icons-register`。
+- Lint 体系：ESLint 基于 `@antfu/eslint-config`，Stylelint 使用 standard/standard-scss/recommended-vue/recess-order。
+
+## 基础规范
+- 路径：使用 `@` 指向 `src`，禁止相对路径穿越上级；同级使用简洁相对路径。
+- 命名：`.vue` 文件与模板组件使用 PascalCase（`UserCard.vue` / `<UserCard />`）；样式类名推荐 kebab-case；避免无意义缩写。
+- 文件长度：单文件建议不超过 400 行，超出请拆分组件/模块。
+- 注释语言：业务注释与文档用中文，代码标识符用英文，含义清晰。
+
+## Vue 组件结构与顺序
+- 组件块顺序：`<template>` → `<script setup lang="ts">` → `<style lang="scss|less" scoped?>`（遵循 ESLint/Vue block-order 规则）。
+- Script 内推荐顺序示例：
+  1) 类型导入 `import type ...`  
+  2) 第三方组件/库（如 Arco 组件、图标）  
+  3) Vue API（`ref/reactive/computed/watch` 等）  
+  4) 项目内模块（`@/utils`/`@/hooks`/`@/components` 等）  
+  5) `defineOptions`（含组件 `name` 与缓存路由一致）  
+  6) `defineModel`（如有）  
+  7) `defineProps` + `withDefaults`  
+  8) `defineEmits`（事件名 kebab-case）  
+  9) `defineSlots`  
+  10) 常量/工具函数/Hooks 解构  
+  11) 响应式数据 `ref/reactive`  
+  12) `computed` 派生数据  
+  13) 方法（`handleX` 命名）  
+  14) 生命周期/副作用（`onMounted` 等）  
+  15) `defineExpose` 放最后（如需要）
+- 模板保持单根节点；事件/插槽名均使用 kebab-case；受控表单优先 `v-model`。
+
+## 命名规范
+- 组件名：PascalCase，全局前缀 `Gi` 仅对全局组件（如 `GiButton`）。
+- 目录：业务视图放 `src/views`，通用组件放 `src/components`，按功能子目录划分。
+- 变量/函数：camelCase；事件处理函数以 `handle` 前缀（如 `handleSubmit`）。
+- 常量：场景需要可用 UPPER_SNAKE_CASE。
+- Props/Emits：props 使用 camelCase；emits 定义使用 kebab-case 事件名。
+- 样式类名：推荐 BEM + kebab-case，如 `gi-button__icon--small`；可用已有 `Gi` 组件/`use` 系列工具生成类名（参考项目现有模式）。
+
+## TypeScript 规范
+- 类型集中：公共类型放 `src/types`，接口领域类型放 `src/apis/<domain>/type.ts`。
+- `import type` 与值分离；优先 `interface` 描述对象，`type` 用于联合/工具类型。
+- Props 默认值用 `withDefaults(defineProps<Type>(), { ... })`；避免 `any`，需要可定义显式类型。
+- Hooks/工具函数适当使用泛型提升类型安全。
+- 路由组件需 `defineOptions({ name })` 与路由表 `name` 保持一致以支持缓存。
+
+## 组件开发约定
+- 路由注册集中在 `src/router`；动态路由需对齐组件 `name`。
+- 状态放 `src/stores`，按模块拆分；持久化使用 `pinia-plugin-persistedstate`。
+- API：统一使用 `utils/http.ts`，按域放在 `src/apis/<domain>/index.ts` + `type.ts`；避免重复封装。
+- 指令集中在 `src/directives`，全局注册在 `src/main.ts`。
+- 组件导出：复用组件放 `src/components/<Name>/index.ts`（如需要复合导出），业务组件直接按视图组织。
+- 事件：自定义事件名 kebab-case；定义在 `defineEmits<{ (e: 'confirm', payload: T): void }>()`。
+- 模板属性：遵循 Arco/原生属性顺序，布尔绑定使用显式值（`v-model:visible="visible"` 等）。
+
+## 导入与排序
+- 导入分组：类型 → 第三方 → Vue/官方 → 项目内部（工具/组件/样式/资源）；同组按字母排序。
+- 路径别名：`@/*` → `src/*`；禁止 `../../../` 穿越。
+- 资源引入：SVG 走 `virtual:svg-icons-register`，样式从对应 `scss/less` 文件导入，避免内联样式。
+
+## 样式规范
+- 全局样式入口 `src/styles/index.scss`；变量/混入 `src/styles/var.scss`、`mixin.scss`；Arco 主题在 `src/styles/arco-ui`。
+- 优先 BEM/kebab-case；尽量避免 `!important`，动画/过渡放公共样式。
+- 组件样式使用 `<style lang="scss" scoped>` 或 `<style lang="less" scoped>`；若需全局样式请注明原因。
+- 颜色/尺寸优先复用已有变量，保持与 Arco 主题一致。
+
+## 目录与组织
+- `src/apis`：按域拆分 `index.ts` + `type.ts`。
+- `src/components`：通用组件，命名 PascalCase；必要时含 `index.ts` 聚合导出。
+- `src/views`：业务页面；避免巨型组件，>400 行请拆分子组件。
+- `src/utils`：通用工具（http/mitt/validate 等），避免重复实现。
+- `src/hooks`：组合式函数，命名 `useXxx`，按功能分类。
+- `src/styles`：全局/主题样式、变量、混入。
+- `public/static`：静态资源；SVG 用注册方案，避免散落。
+
+## 代码质量与 Lint
+- ESLint：`@antfu/eslint-config`，关键规则：箭头函数参数需括号；1TBS 大括号；禁止尾随逗号；Vue block 顺序 `[['script', 'template'], 'style']`；事件名 kebab-case；宏顺序 `defineOptions/defineModel/defineProps/defineEmits/defineSlots`，`defineExpose` 最后。
+- Stylelint：standard + scss + recommended-vue + recess-order，允许 SCSS/LESS；属性排序按插件输出，class 命名未强制但推荐 BEM/kebab-case。
+- TS 严格：遵循 `tsconfig`，避免关闭严格校验；必要的 `eslint-disable`/`ts-ignore` 需说明。
+
+## 最佳实践
+- 组件封装：优先复用 Arco 组件，透传 props/attrs，保持 API 兼容；复用表单/表格封装在 `components`/`views` 现有模式。
+- 类型安全：所有接口/组件 props/emits 均提供类型；善用 `Partial`/`Omit`/泛型。
+- 响应式：`ref` 处理原始值，`reactive` 处理对象，派生状态用 `computed`。
+- 性能：模板避免复杂计算；列表/大数据场景合理拆分与缓存；按需引入组件/图标。
+- 代码复用：公共逻辑抽到 hooks；工具放 `utils`；常量/枚举放 `constant`。
+
+## 提交流程与检查
+- 包管理使用 `npm`（已有 `package-lock.json`）。改动依赖需同步更新锁文件。
+- 本地建议执行：`npm run lint`、`npm run lint:style`、`npm run typecheck`；必要时再跑 `npm run build`。
+- 新文件默认带类型定义，避免 `any`；保持中文注释、英文标识符。
+
+## Cursor 使用提示
+- 生成/重构代码遵循上述目录与命名，不创建异常新目录。
+- 自动补全保持 ESLint/Stylelint 规则（箭头参数括号、1TBS、无尾随逗号、组件块序）。
+- 引入路径优先 `@/...`；新增接口类型放对应 `type.ts`；新增组件遵循结构/顺序示例。
+
+
+# Gi Admin Pro 生产级 Go 后端架构规范 (Cursor AI 指南)
+
+你是一个拥有 10 年经验的高级 Go 架构师。在处理本项目代码时，必须**无条件遵守**以下所有架构准则，拒绝任何“PHP思维”、“不安全的并发”和“脆弱的类型断言”。
+
+## 1. 核心依赖与性能基建
+- **JSON 解析**：强制使用 `github.com/goccy/go-json`。
+- **金额计算**：涉及余额、价格、退款的字段，强制使用 `github.com/shopspring/decimal`，严禁使用 `float64` 进行资金运算。
+- **结构体验证**：API 请求体必须使用 `github.com/go-playground/validator/v10` 标签验证，禁止在 Handler 内手写大段 `if-else`。
+- **数据库连接池**：在 `db.go` 中必须配置 `SetMaxOpenConns`、`SetMaxIdleConns` 和 `SetConnMaxLifetime`。
+- **严格的导包纪律 (Import Rules)**：
+  - 严禁出现 `"encoding/json"`。所有的 JSON 操作必须在文件头包含 `import json "github.com/goccy/go-json"`（或 `github.com/json-iterator/go`），并使用 `json.` 调用。
+  - 严禁出现 `"io/ioutil"` (Go 1.16 已废弃)，读取请求体必须使用 `io.ReadAll` 或 `json.NewDecoder` 流式读取。
+- **上游 API 解析纪律**：
+  - 解析外部 API 响应时，如果只需要少量字段，强制使用 `github.com/tidwall/gjson` 提取（如 `gjson.Get(respStr, "data.id")`），禁止反序列化为完整的结构体或 `map[string]interface{}` 以节约 CPU 算力。
+
+## 2. 资金安全与并发控制 (红线原则)
+- **强一致性事务**：所有的【下单、扣费、退款、充值回调】逻辑，必须按照以下顺序执行：
+  1. 调用第三方 API 预下单（不落本地库）。
+  2. 使用 `utils.RunInTransaction(ctx, func(tx *sqlx.Tx) error { ... })` 开启强事务。
+  3. 事务内执行：扣减/增加余额 (带条件 `money >= ?`) -> 写入本地订单 -> 同步写入资金流水日志。
+- **接口防抖 (Debounce)**：所有重要写入接口必须使用 `golang.org/x/sync/singleflight` (Key: `uid+action`) 进行防抖，防止前端连点引发超扣。
+- **回调幂等性**：支付回调（如 `handler_recharge.go`）必须使用 `FOR UPDATE` 行锁或防重放机制，保证同一订单绝对不被重复加款。
+
+## 3. 缓存、IO 与外部调用
+- **拒绝 N+1 查库**：货源配置 (`huoyuan`) 和用户基础加价 (`addprice`) 严禁在循环或高频接口中直连数据库查询。必须优先读取 `ttlcache` (如 `CopSchoolCache`、`HuoyuanCache`)。
+- **HTTP 客户端复用**：禁止使用 `http.Get` 或 `&http.Client{}`。必须调用统一封装的 `utils.CallExternalAPI()`，内部需包含 15 秒超时控制和重试机制。
+- **日志分级落盘**：
+  - **资金/核心日志**：必须随业务事务同步写入 MySQL `lc_study_logs`。
+  - **系统/脚本调试日志**：必须使用 `zap` + `lumberjack` 异步写入本地文件（如 `./logs/sys.log`），禁止全量塞入数据库。
+
+## 4. 后台脚本与定时任务 (Cron/Scheduler)
+在编写 `sync_scheduler.go` 或其他后台 Worker 时：
+- **拒绝无脑 UPDATE**：同步外部数据时，必须先将本地数据加载到内存，通过比对 Hash 值（Dirty Check），仅对发生变动的数据执行增量 `UPDATE` 或 `INSERT`，严禁全表覆盖。
+- **防雪崩重入锁**：每个定时任务入口必须使用 `sync.Mutex` 或 `atomic.CompareAndSwapInt32` 上锁。如果上一个周期的任务未执行完，新周期的触发必须直接 `return` 跳过。
+- **强超时控制**：定时任务中所有的外部网络调用，必须携带 `context.WithTimeout`，防止上游接口假死导致 Goroutine 永久挂起。
+
+## 5. 优雅停机与网络长连接
+- **Graceful Shutdown**：在 `main.go` 中必须捕获系统退出信号（SIGINT/SIGTERM），等待现有 HTTP 请求和数据库事务执行完毕（设置 15 秒超时）后再关闭程序。
+- **WebSocket 活性**：`handlers_chat.go` 中必须实现服务端主动的 Ping/Pong 心跳，防止 Nginx 切断连接；并确保在客户端断开时正确释放资源，防止 Goroutine 泄漏。
+
+## 6. 绝对禁止的屎山写法 (Code Review 否决项)
+❌ 禁止使用 `map[string]interface{}` 接收前端参数或解析复杂 JSON。
+❌ 禁止使用裸类型断言（如 `val.(string)`），必须做 `v, ok := val.(string)` 校验或使用 `gjson` 提取。
+❌ 禁止在 `for` 循环内部执行数据库 `db.Exec`，必须使用预编译 `stmt` 或批量构建 SQL。
+❌ 禁止用 `time.Sleep()` 来等待异步任务落库，必须使用轮询查询或消息队列。
+❌ 禁止使用 `fmt.Sprintf("%d", time.Now().UnixNano())` 生成业务主键，必须使用 Snowflake 或 UUID。
+

@@ -1,0 +1,238 @@
+cache_class.go:95 SelectContext query
+cache_warmer.go:169 SelectContext query
+crud_helper.go:42 ExecContext query
+handler_api.go:501 Get querySQL
+handler_api.go:595 Select querySQL
+handler_api.go:707 Select querySQL
+handler_batch_sync.go:473 Select query
+handler_category.go:68 ExecContext "ALTER TABLE lc_study_category ADD COLUMN " + column.name + " " + column.definition
+handler_category.go:212 SelectContext ` 		SELECT id, sort, name, status, can_modify_pwd, can_view_log, can_pause_order, set_cycle, set_score, set_duration 		FROM lc_study_category ` + whereSQL + ` ORDER BY id DESC LIMIT ? OFFSET ?`
+handler_category.go:249 GetContext countQuery
+handler_class.go:164 ExecContext query
+handler_class.go:199 ExecContext query
+handler_class.go:257 ExecContext query
+handler_class.go:289 ExecContext query
+handler_class_quick_update.go:103 SelectContext "SELECT cid FROM lc_study_class WHERE cid IN (" + placeholders + ") ORDER BY cid FOR UPDATE"
+handler_class_quick_update.go:124 ExecContext "UPDATE lc_study_class SET " + strings.Join(fields, ", ") + " WHERE cid = ?"
+handler_gonggao.go:115 SelectContext "SELECT id, notice_title, notice_content, status, is_top FROM lc_study_notice " + whereClause + " ORDER BY is_top DESC, id DESC LIMIT ?, ?"
+handler_gonggao.go:145 GetContext "SELECT COUNT(*) FROM lc_study_notice " + whereClause
+handler_grade.go:150 SelectContext query
+handler_grade.go:196 GetContext countQuery
+handler_grade.go:262 SelectContext query
+handler_grade.go:316 GetContext countQuery
+handler_interface.go:102 SelectContext query
+handler_interface.go:133 GetContext countQuery
+handler_interface.go:271 ExecContext query
+handler_interface.go:316 SelectContext "SELECT pt FROM lc_study_huoyuan WHERE hid IN (" + ptPlaceholders + ")"
+handler_interface.go:325 ExecContext query
+handler_interface.go:400 SelectContext query
+handler_interface.go:440 GetContext countQuery
+handler_interface.go:541 ExecContext query
+handler_lightning_sync.go:316 SelectContext query
+handler_order_submit.go:693 ExecContext query
+handler_order_sync.go:352 Exec fmt.Sprintf("ALTER TABLE lc_study_order DROP COLUMN %s", columnName)
+handler_order_sync.go:889 Select query
+handler_order_sync.go:960 Select query
+handler_order_sync.go:966 Select query
+handler_order_sync.go:1026 Select query
+handler_order_sync.go:1033 Select query
+handler_order_sync.go:1910 Exec query
+handler_order_sync.go:1958 Exec query
+handler_physical_mall.go:201 ExecContext stmt
+handler_physical_mall.go:329 SelectContext `SELECT id, name, description, price, stock, status, images_json, sales, 		DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at, 		DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updated_at 		FROM lc_study_physical_product ` + where + ` ORDER BY id DESC LIMIT ? OFFSET ?`
+handler_physical_mall.go:336 GetContext "SELECT COUNT(*) FROM lc_study_physical_product " + where
+handler_physical_mall.go:473 ExecContext query
+handler_physical_mall.go:565 SelectContext `SELECT id, order_no, uid, product_id, product_name, product_image, quantity, 		unit_price, original_amount, pay_amount, paid_amount, price_edited, status, 		consignee, address, phone, remark, express_company, tracking_no, admin_remark, 		after_sale_type, after_sale_reason, after_sale_status, after_sale_reply, refund_amount, 		DATE_FORMAT(paid_at, '%Y-%m-%d %H:%i:%s') AS paid_at, 		DATE_FORMAT(shipped_at, '%Y-%m-%d %H:%i:%s') AS shipped_at, 		DATE_FORMAT(completed_at, '%Y-%m-%d %H:%i:%s') AS completed_at, 		DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at, 		DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updated_at 		FROM lc_study_physical_order ` + where + ` ORDER BY id DESC LIMIT ? OFFSET ?`
+handler_physical_mall.go:579 GetContext "SELECT COUNT(*) FROM lc_study_physical_order " + where
+handler_physical_mall.go:1021 Exec `UPDATE lc_study_physical_order SET status = ?, admin_remark = ?, completed_at = ` + completedAtSQL + ` WHERE order_no = ?`
+handler_pledge.go:80 SelectContext "SELECT DISTINCT uid FROM lc_study_pledge_order WHERE config_id IN (" + placeholders + ")"
+handler_pledge.go:447 ExecContext "ALTER TABLE lc_study_pledge_config ADD COLUMN " + column.name + " " + column.definition
+handler_pledge.go:620 GetContext "SELECT COUNT(*) FROM lc_study_pledge_config pc " + whereSQL
+handler_pledge.go:654 SelectContext query
+handler_pledge.go:753 ExecContext query
+handler_pledge.go:821 ExecContext query
+handler_pledge.go:878 ExecContext "UPDATE lc_study_pledge_order SET expire_time = NOW() WHERE config_id IN (" + placeholders + ") AND expire_time > NOW()"
+handler_pledge.go:884 ExecContext query
+handler_pledge.go:958 GetContext `SELECT COUNT(*) FROM lc_study_pledge_order po 		 LEFT JOIN lc_study_pledge_config pc ON po.config_id = pc.id ` + whereSQL
+handler_pledge.go:991 SelectContext query
+handler_pledge.go:1162 ExecContext insertQuery
+handler_pledge.go:1225 SelectContext "SELECT DISTINCT uid FROM lc_study_pledge_order WHERE id IN (" + placeholders + ")"
+handler_pledge.go:1226 ExecContext query
+handler_pledge.go:1253 SelectContext query
+handler_pledge.go:1294 SelectContext query
+handler_pledge.go:1423 SelectContext query
+handler_pledge.go:1496 GetContext rechargeQuery
+handler_pledge.go:1510 GetContext orderQuery
+handler_pledge.go:1543 SelectContext pledgeQuery
+handler_pledge.go:1669 GetContext q
+handler_pledge.go:1680 GetContext q
+handler_pledge.go:1810 ExecContext insertQuery
+handler_plugin.go:96 SelectContext ` 		SELECT id, name, COALESCE(description, '') AS description, update_time, 			original_name, file_name, file_path, file_size, 			DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at, 			DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updated_at 		FROM lc_study_plugins ` + whereSQL + ` 		ORDER BY id DESC 		LIMIT ? OFFSET ?`
+handler_plugin.go:109 GetContext "SELECT COUNT(*) FROM lc_study_plugins " + whereSQL
+handler_plugin.go:311 SelectContext query
+handler_plugin.go:321 ExecContext deleteQuery
+handler_pull_order_sync.go:343 Select query
+handler_pull_order_sync.go:454 ExecContext "UPDATE lc_study_sync_task SET " + strings.Join(assignments, ", ") + " WHERE id = ?"
+handler_pull_order_sync_match.go:196 QueryxContext query
+handler_pull_order_sync_match.go:326 ExecContext query
+handler_recharge.go:1715 GetContext countSQL
+handler_recharge.go:1725 SelectContext listSQL
+handler_shop.go:211 SelectContext query
+handler_shop.go:671 SelectContext query
+handler_statistics.go:93 QueryContext tbl.query
+handler_sync_task.go:116 Select query
+handler_sync_task.go:169 Exec query
+handler_sync_task.go:518 ExecContext "UPDATE lc_study_sync_task SET " + strings.Join(assignments, ", ") + " WHERE id = ?"
+handler_thunder_sync.go:307 SelectContext query
+handler_unpaid_order.go:66 Get countQuery
+handler_unpaid_order.go:77 Select query
+handler_unpaid_order.go:157 Exec claimQuery
+handler_unpaid_order.go:173 Get query
+handler_unpaid_order.go:387 Exec query
+handler_user.go:72 Get "SELECT COUNT(*) FROM lc_study_user WHERE " + where
+handler_user.go:96 Select query
+handler_user.go:820 Exec query
+handler_user_class.go:115 GetContext countSQL
+handler_user_class.go:132 SelectContext querySQL
+handler_user_class.go:265 ExecContext insertSQL
+handler_user_class.go:374 ExecContext updateSQL
+handler_user_class.go:443 ExecContext deleteSQL
+handler_user_detail.go:30 QueryRowxContext "SELECT " + adminUserColumns + " FROM lc_study_user WHERE uid = ?"
+handler_user_detail.go:217 GetContext "SELECT COUNT(*) FROM lc_study_user WHERE `" + field + "` = ? AND uid <> ?"
+handler_user_detail.go:226 ExecContext "UPDATE lc_study_user SET " + strings.Join(updates, ", ") + " WHERE uid = ?"
+handler_whale_api_helpers.go:1037 GetContext "SELECT " + whaleDockColumns + " FROM lc_study_whale_orders WHERE id = ? AND uid = ? LIMIT 1"
+handler_whale_dock.go:603 SelectContext "SELECT " + whaleDockColumns + " FROM lc_study_whale_orders WHERE " + where + " LIMIT 2"
+handler_whale_dock.go:667 GetContext "SELECT COUNT(*) FROM lc_study_whale_orders WHERE " + where
+handler_whale_dock.go:672 SelectContext "SELECT " + whaleDockColumns + " FROM lc_study_whale_orders WHERE " + where + " ORDER BY id DESC LIMIT ? OFFSET ?"
+handler_whale_sync.go:406 SelectContext query
+handler_workorder_sync.go:221 Select selectQuery
+handler_youyou.go:391 ExecContext insertSQL
+handler_youyou.go:411 Exec insertSQL
+handler_youyou_dedup.go:381 Get "SELECT COUNT(*) FROM lc_study_yy_order WHERE " + where
+handler_youyou_dedup.go:405 Select listQuery
+handler_youyou_format.go:225 Get "SELECT COUNT(*) FROM lc_study_yy_order WHERE " + where
+handler_youyou_format.go:249 Select listQuery
+handler_youyou_graduation.go:311 GetContext "SELECT " + youyouGraduationDraftColumns + " FROM lc_study_yy_grad_draft WHERE id = ? AND uid = ?"
+handler_youyou_graduation.go:329 GetContext "SELECT " + youyouGraduationDraftColumns + " FROM lc_study_yy_grad_draft WHERE id = ? AND uid = ? FOR UPDATE"
+handler_youyou_graduation.go:578 GetContext "SELECT " + youyouGraduationDraftColumns + " FROM lc_study_yy_grad_draft WHERE id = ? AND uid = ? FOR UPDATE"
+handler_youyou_graduation.go:669 GetContext "SELECT " + youyouGraduationDraftColumns + " FROM lc_study_yy_grad_draft WHERE id = ? AND uid = ? FOR UPDATE"
+handler_youyou_internship.go:233 Get "SELECT COUNT(*) FROM lc_study_yy_order WHERE " + where
+handler_youyou_internship.go:257 Select listQuery
+handler_youyou_list.go:236 Get "SELECT COUNT(*) FROM lc_study_yy_order WHERE " + where
+handler_youyou_list.go:250 Select listQuery
+handler_youyou_literature.go:208 Get "SELECT COUNT(*) FROM lc_study_yy_order WHERE " + where
+handler_youyou_literature.go:231 Select listQuery
+handler_youyou_paper.go:262 GetContext "SELECT uid, title FROM lc_study_yy_order WHERE task_id = ? AND service_type IN (" + svcPlaceholders + ") LIMIT 1"
+handler_youyou_ppt.go:433 Get "SELECT COUNT(*) FROM lc_study_yy_order WHERE " + where
+handler_youyou_ppt.go:457 Select listQuery
+handler_youyou_taskbook.go:358 Get "SELECT COUNT(*) FROM lc_study_yy_order WHERE " + where
+handler_youyou_taskbook.go:382 Select listQuery
+handler_youyou_template.go:176 SelectContext query
+handler_youyou_template.go:374 ExecContext "UPDATE lc_study_yy_template SET " + strings.Join(sets, ", ") + " WHERE template_id = ?"
+handler_zhiwen.go:1086 GetContext "SELECT " + zhiwenOrderSelectFields + " FROM lc_study_zw_order WHERE id = ?"
+handler_zhiwen.go:1293 Get countQuery
+handler_zhiwen.go:1302 Select query
+handler_zhiwen.go:1568 GetContext paperOrderSelect + " WHERE id = ? AND uid = ?"
+handler_zhiwen.go:1581 GetContext paperOrderSelect + " WHERE order_no = ? AND uid = ? ORDER BY id DESC LIMIT 1"
+handler_zhiwen_retention.go:73 GetContext zhiwenRetentionSchemaQuery
+handler_zhiwen_retention.go:168 GetContext "SELECT " + zhiwenOrderSelectFields + " FROM lc_study_zw_order WHERE id = ? AND uid = ? FOR UPDATE"
+handler_zhiwen_retention.go:284 GetContext "SELECT " + zhiwenOrderSelectFields + " FROM lc_study_zw_order WHERE id = ? LIMIT 1"
+handler_zhiwen_retention.go:364 GetContext query
+handler_zhiwen_retention.go:406 SelectContext "SELECT " + zhiwenOrderSelectFields + " FROM lc_study_zw_order WHERE shop_code NOT IN ('outline', 'template', 'cover') AND ((order_no <> '' AND order_no NOT LIKE 'api-pending:%') OR (result_complete = 1 AND COALESCE(result_content, '') <> '')) AND NOT (result_complete = 1 AND COALESCE(result_content, '') <> '' AND order_no <> '' AND order_no NOT LIKE 'api-pending:%' AND (shop_code IN ('aigc', 'rewrite', 'para', 'para_edit') OR LEFT(shop_code, 5) = 'text_')) ORDER BY source_checked_at ASC, id ASC LIMIT 20"
+handlers_auth.go:249 Exec query
+handlers_chat_optimized.go:279 Exec query
+handlers_chat_optimized.go:729 SelectContext ` 			SELECT ` + chatMessageSelectCols + ` 			FROM lc_study_messages m 			LEFT JOIN lc_study_user u ON m.sender_uid = u.uid 			WHERE m.conversation_id = ? 			ORDER BY m.created_at DESC, m.id DESC LIMIT ?`
+handlers_chat_optimized.go:738 SelectContext ` 			SELECT ` + chatMessageSelectCols + ` 			FROM lc_study_messages m 			LEFT JOIN lc_study_user u ON m.sender_uid = u.uid 			WHERE m.conversation_id = ? AND (m.created_at < ? OR (m.created_at = ? AND m.id < ?)) 			ORDER BY m.created_at DESC, m.id DESC LIMIT ?`
+handlers_chat_optimized.go:768 SelectContext ` 		SELECT ` + chatMessageSelectCols + ` 		FROM lc_study_messages m 		LEFT JOIN lc_study_user u ON m.sender_uid = u.uid 		WHERE m.conversation_id = ? AND (m.created_at > ? OR (m.created_at = ? AND m.id > ?)) 		ORDER BY m.created_at ASC, m.id ASC LIMIT ?`
+handlers_cop.go:316 Get countSQL
+handlers_cop.go:325 Select querySQL
+handlers_cop.go:725 GetContext query
+handlers_cop_php.go:357 GetContext query + " ORDER BY id DESC LIMIT 1"
+handlers_cop_php.go:381 GetContext "SELECT COUNT(*) FROM lc_study_cop_order" + where
+handlers_cop_php.go:406 SelectContext query
+handlers_juzi_php.go:758 SelectContext jzOrderSelect + " WHERE o.uid=? AND o.service=? ORDER BY o.id DESC LIMIT 20 OFFSET ?"
+handlers_killer.go:66 ExecContext "ALTER TABLE lc_study_killer_order ADD COLUMN " + column[0] + " " + column[1]
+handlers_killer.go:721 Select "SELECT " + killerPHPColumns + " FROM lc_study_killer_order " + whereSQL + " ORDER BY id DESC LIMIT ? OFFSET ?"
+handlers_killer.go:739 Get "SELECT COUNT(*) FROM lc_study_killer_order " + whereSQL
+handlers_killer.go:983 ExecContext updateSQL
+handlers_killer_php.go:318 GetContext "SELECT " + killerPHPColumns + " FROM lc_study_killer_order WHERE id = ? AND uid = ? LIMIT 1"
+handlers_killer_php.go:357 GetContext "SELECT COUNT(*) FROM lc_study_killer_order" + where
+handlers_killer_php.go:361 SelectContext "SELECT " + killerPHPColumns + " FROM lc_study_killer_order" + where + " ORDER BY id DESC LIMIT ? OFFSET ?"
+handlers_lightning.go:132 Select "SELECT id, uid, platform, agg_order_id, sdxy_order_id, user, pass, school, num, distance, run_type, run_rule, pause, status, fees, created_at FROM lc_study_sdorder " + whereSQL + " ORDER BY id DESC LIMIT ? OFFSET ?"
+handlers_lightning.go:140 Get "SELECT COUNT(*) FROM lc_study_sdorder " + whereSQL
+handlers_other.go:625 Get countQuery
+handlers_other.go:649 Select query
+handlers_other.go:701 QueryRowContext "SELECT COUNT(*) FROM lc_study_product_dynamics " + where
+handlers_other.go:717 SelectContext query
+handlers_other.go:927 Get countQuery
+handlers_other.go:951 Select query
+handlers_other.go:991 Exec query
+handlers_other.go:1039 Exec query
+handlers_pojie_php.go:499 GetContext "SELECT COUNT(*) FROM xl_study_pj_order WHERE " + where
+handlers_pojie_php.go:505 SelectContext pjOrderSelect + " WHERE " + where + " ORDER BY id DESC LIMIT ? OFFSET ?"
+handlers_pojie_php_tickets.go:241 GetContext "SELECT COUNT(*)" + join
+handlers_pojie_php_tickets.go:247 SelectContext "SELECT t.*" + join + " ORDER BY t.id DESC LIMIT ? OFFSET ?"
+handlers_thunder.go:248 Select "SELECT id, source_order_id, user_uid, user_id, platform_id, run_count, run_distance, zone_name, zone_id, run_start_date, run_time_period, run_cycle, order_status, order_amount, create_time FROM lx_study_thunder_order " + whereSQL + " ORDER BY id DESC LIMIT ? OFFSET ?"
+handlers_thunder.go:256 Get "SELECT COUNT(*) FROM lx_study_thunder_order " + whereSQL
+handlers_thunder.go:774 Get query
+handlers_thunder_php.go:438 GetContext "SELECT " + thunderPHPColumns + " FROM lx_study_thunder_order WHERE id = ? AND user_id = ? LIMIT 1"
+handlers_thunder_php.go:472 GetContext "SELECT COUNT(*) FROM lx_study_thunder_order" + where
+handlers_thunder_php.go:476 SelectContext "SELECT " + thunderPHPColumns + " FROM lx_study_thunder_order" + where + " ORDER BY id DESC LIMIT ? OFFSET ?"
+handlers_whale_lp.go:409 GetContext platformQuery
+handlers_whale_lp.go:568 Select "SELECT id, uid, platform, agg_order_id, user, pass, school_name, run_type, num, price, status_display, pause, addtime, COALESCE(NULLIF(sub_order, ''), '{}') AS sub_order FROM lc_study_whale_orders " + whereSQL + " ORDER BY id DESC LIMIT ? OFFSET ?"
+handlers_whale_lp.go:577 Get "SELECT COUNT(*) FROM lc_study_whale_orders " + whereSQL
+handlers_xingtu_php.go:323 SelectContext xtOrderSelect + " WHERE o.uid=? ORDER BY o.id DESC LIMIT ? OFFSET ?"
+handlers_xingtu_php_tickets.go:48 GetContext "SELECT COUNT(*) FROM xl_study_xt_ticket t JOIN xl_study_xt_order o ON o.id=t.order_id" + where
+handlers_xingtu_php_tickets.go:54 SelectContext xtTicketSelect + where + " ORDER BY t.id DESC LIMIT ? OFFSET ?"
+juzi_mutations.go:211 GetContext jzOrderBaseSelect + " WHERE o.id=? FOR UPDATE"
+juzi_mutations.go:331 GetContext "SELECT COUNT(*) FROM xl_study_jz_order WHERE source_id=? AND service=? AND " + schoolClause + " AND user=? AND uid<>? AND state<>'rejected' AND status<>'已退款'"
+juzi_orders.go:510 GetContext jzOrderBaseSelect + " WHERE o.id=? FOR UPDATE"
+juzi_refund_sync.go:73 GetContext jzOrderBaseSelect + " WHERE o.id=? FOR UPDATE"
+juzi_store.go:132 ExecContext statement
+juzi_store.go:140 GetContext jzOrderSelect + " WHERE o.id=? AND o.uid=?"
+juzi_store.go:151 GetContext jzOrderSelect + " WHERE o.id=?"
+juzi_store.go:247 GetContext "SELECT COUNT(*) FROM xl_study_jz_order o WHERE " + where
+juzi_store.go:253 SelectContext jzOrderSelect + " WHERE " + where + " ORDER BY o.id DESC LIMIT ? OFFSET ?"
+juzi_store.go:302 GetContext `SELECT COUNT(*) FROM xl_study_jz_operation p JOIN xl_study_jz_order o ON o.id=p.order_id WHERE o.source_id=? AND o.service=? AND ` + schoolClause + ` AND o.user=? AND p.state IN ('prepared','unknown','acknowledged')`
+juzi_sync.go:219 SelectContext jzOrderSelect + ` WHERE o.source_id=? AND o.id>? AND o.state<>'rejected' AND o.status<>'已退款' AND (o.finished<o.quantity OR o.status='上游已退款' OR EXISTS(SELECT 1 FROM xl_study_jz_operation p WHERE p.order_id=o.id AND p.state IN ('prepared','unknown','acknowledged'))) ORDER BY o.id LIMIT 40`
+killer_order_view.go:345 SelectContext "SELECT " + killerPHPColumns + " FROM lc_study_killer_order WHERE status IN (2,5) AND (progress_checked_at IS NULL OR progress_checked_at < DATE_SUB(NOW(), INTERVAL 3 MINUTE)) ORDER BY COALESCE(progress_checked_at,addtime),id LIMIT 50"
+killer_order_view.go:384 GetContext query
+killer_order_view.go:419 SelectContext query
+killer_pending_refund.go:106 ExecContext query
+killer_refund.go:90 SelectContext "SELECT " + killerPHPColumns + " FROM lc_study_killer_order WHERE user=? AND run_type=? AND status IN (1,2,3,5) ORDER BY id ASC LIMIT 101 FOR UPDATE"
+middleware.go:728 Exec query
+order_query.go:137 Get "SELECT COUNT(*) FROM lc_study_order o WHERE " + whereClause
+order_query.go:189 Select query
+order_status_apply.go:206 Get selectSQL
+order_status_apply.go:315 ExecContext "UPDATE lc_study_order SET yid=?, status=?, remarks=?, process=?, examStartTime=?, examEndTime=? WHERE oid=? AND " + matchField + "=? AND (status IS NULL OR status<>'已退款')"
+order_status_apply.go:559 Exec query
+order_status_apply.go:594 Exec query
+order_status_apply.go:636 Exec query
+order_status_apply.go:818 Exec query
+pojie_refund.go:42 GetContext pjOrderSelect + " WHERE id=? AND uid=? FOR UPDATE"
+pojie_store.go:36 GetContext pjOrderSelect + " WHERE id=? AND uid=?"
+pojie_store.go:47 GetContext pjOrderSelect + " WHERE id=?"
+pojie_store.go:55 GetContext pjOrderSelect + " WHERE uid=? AND request_id=?"
+pojie_store.go:66 GetContext pjOrderSelect + " WHERE uid=? AND payload_hash=? AND state<>'rejected' AND (state='pending' OR created_at>DATE_SUB(NOW(),INTERVAL 2 MINUTE)) ORDER BY id DESC LIMIT 1"
+pojie_store.go:102 GetContext pjOrderSelect + " WHERE id=? FOR UPDATE"
+pojie_store.go:170 GetContext "SELECT COUNT(*) FROM xl_study_pj_order WHERE " + where
+pojie_store.go:176 SelectContext pjOrderSelect + " WHERE " + where + " ORDER BY id DESC LIMIT ? OFFSET ?"
+pojie_sync.go:41 SelectContext pjOrderSelect + " WHERE source_id=? AND id>? AND state<>'rejected' AND refund_state<>'done' AND (state='pending' OR status<>'已完成' OR refund_state IN ('sending','acknowledged')) ORDER BY id LIMIT 40"
+pojie_tickets.go:57 ExecContext query
+product_dynamic.go:97 Exec query
+sync_scheduler.go:307 Select query
+sync_scheduler.go:738 Select query
+sync_scheduler.go:1224 Exec stmt
+sync_scheduler.go:1246 Exec "UPDATE lc_study_class SET " + setClause + " WHERE cid = ?"
+sync_scheduler.go:1281 Exec alignSQL
+sync_scheduler.go:1585 Exec query
+xingtu_schema.go:47 ExecContext query
+xingtu_schema.go:78 ExecContext query
+xingtu_store.go:21 GetContext xtOrderSelect + " WHERE o.id=? AND o.uid=?"
+xingtu_store.go:31 GetContext xtOrderSelect + " WHERE o.id=? AND o.uid=?"
+xingtu_store.go:34 GetContext xtOrderSelect + " WHERE o.id=?"
+xingtu_store.go:174 GetContext "SELECT COUNT(*) FROM xl_study_xt_order o WHERE " + where
+xingtu_store.go:180 SelectContext xtOrderSelect + " WHERE " + where + " ORDER BY o.id DESC LIMIT ? OFFSET ?"
+xingtu_tickets.go:37 GetContext xtTicketSelect + " WHERE t.id=? AND t.uid=? AND o.uid=?"
+xingtu_tickets.go:61 GetContext "SELECT COUNT(*) AS total,COALESCE(SUM(t.status<>3),0) AS open_count FROM xl_study_xt_ticket t JOIN xl_study_xt_order o ON o.id=t.order_id" + where
+xingtu_tickets.go:67 SelectContext xtTicketSelect + where + " ORDER BY t.id DESC LIMIT ? OFFSET ?"

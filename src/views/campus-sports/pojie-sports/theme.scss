@@ -1,0 +1,17 @@
+// Keep form values readable with the site's custom Arco theme in dark mode.
+body[arco-theme='dark'] .pojie-surface {
+  .arco-input,
+  .arco-textarea,
+  .arco-select-view-value,
+  .arco-select-view-input,
+  .arco-picker-input input,
+  .arco-btn:not(.arco-btn-primary) {
+    color: var(--color-text-1);
+  }
+
+  .arco-input::placeholder,
+  .arco-textarea::placeholder,
+  .arco-select-view-input::placeholder {
+    color: var(--color-text-3);
+  }
+}

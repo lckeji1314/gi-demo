@@ -1,0 +1,166 @@
+package main
+
+// Audit-only characterization checks: all values are fictitious, SQL is mocked,
+// outbound HTTP is intercepted in memory, and files use t.TempDir.
+
+import (
+	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/go-chi/chi/v5"
+)
+
+type auditOfflineRoundTripper func(*http.Request) (*http.Response, error)
+
+func (f auditOfflineRoundTripper) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestSecurityAuditUnauthenticatedChatImageListing(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if err := os.MkdirAll(filepath.Join("uploads", "chat"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	const fixture = "chat_999_123_audit.png"
+	if err := os.WriteFile(filepath.Join("uploads", "chat", fixture), []byte("fictitious-private-chat-image"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	h := uploadsFileServer()
+	list := httptest.NewRecorder()
+	h.ServeHTTP(list, httptest.NewRequest(http.MethodGet, "/uploads/chat/", nil))
+	if list.Code != 200 || !strings.Contains(list.Body.String(), fixture) {
+		t.Fatalf("listing was not reproduced: %d %s", list.Code, list.Body.String())
+	}
+	file := httptest.NewRecorder()
+	h.ServeHTTP(file, httptest.NewRequest(http.MethodGet, "/uploads/chat/"+fixture, nil))
+	if file.Code != 200 || file.Body.String() != "fictitious-private-chat-image" {
+		t.Fatalf("anonymous file read was not reproduced: %d", file.Code)
+	}
+}
+
+func TestSecurityAuditDockAuthenticationOmitsAccountStatus(t *testing.T) {
+	t.Setenv("TRUSTED_PROXY_COUNT", "0")
+	mock := xtTestDB(t)
+	previousConfig, previousDock := configCache, DockAuthCache
+	configCache = NewRedisJSONCache[string, string](-1, "offline-audit-config", time.Minute)
+	DockAuthCache = NewRedisJSONCache[string, *DockAuthInfo](-1, "offline-audit-dock", time.Minute)
+	t.Cleanup(func() { configCache, DockAuthCache = previousConfig, previousDock })
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT config_value FROM lc_study_config WHERE config_key = ?")).WithArgs("agent_backend_open").WillReturnRows(sqlmock.NewRows([]string{"config_value"}).AddRow("1"))
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT uid, dock_key, ip_address FROM lc_study_user WHERE dock_uid = ? LIMIT 1")).WithArgs(sha256Hex("audit-uid")).WillReturnRows(sqlmock.NewRows([]string{"uid", "dock_key", "ip_address"}).AddRow(999, sha256Hex("audit-key"), "192.0.2.9"))
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT COALESCE(money, '0') FROM lc_study_user WHERE uid = ? LIMIT 1")).WithArgs(int64(999)).WillReturnRows(sqlmock.NewRows([]string{"money"}).AddRow("42.00"))
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/getBalance", strings.NewReader("uid=audit-uid&key=audit-key"))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.RemoteAddr = "192.0.2.9:1234"
+	w := httptest.NewRecorder()
+	apiKeyAuthMiddleware(http.HandlerFunc(apiGetBalanceHandler)).ServeHTTP(w, req)
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "42.00") {
+		t.Fatalf("authentication required unexpected state: %d %s", w.Code, w.Body.String())
+	}
+}
+
+func TestSecurityAuditPptOutlineWriteWithoutOwnerLookup(t *testing.T) {
+	mock := xtTestDB(t)
+	previousCache, previousToken, previousClient, previousKey := HuoyuanCache, youyouToken, globalHttpClient, huoyuanAesKey
+	if err := InitHuoyuanAesKey("fictitious-audit-only-key"); err != nil {
+		t.Fatal(err)
+	}
+	fakeSource := HuoyuanRow{URL: "https://upstream.invalid", User: "fake", Pass: "fake"}
+	if err := EncryptHuoyuanFields(&fakeSource); err != nil {
+		t.Fatal(err)
+	}
+	HuoyuanCache = NewRedisJSONCache[string, *HuoyuanRow](-1, "offline-audit", time.Minute)
+	youyouToken = "fictitious-shared-upstream-token"
+	t.Cleanup(func() {
+		HuoyuanCache, youyouToken, globalHttpClient, huoyuanAesKey = previousCache, previousToken, previousClient, previousKey
+	})
+	mock.ExpectQuery("SELECT hid, pt, name, url, user, pass, status FROM lc_study_huoyuan").WithArgs("优优").WillReturnRows(sqlmock.NewRows([]string{"hid", "pt", "url", "user", "pass", "status"}).AddRow("999", "优优", fakeSource.URL, fakeSource.User, fakeSource.Pass, 1))
+	called := false
+	globalHttpClient = &http.Client{Transport: auditOfflineRoundTripper(func(req *http.Request) (*http.Response, error) {
+		called = true
+		if err := req.ParseForm(); err != nil {
+			t.Fatal(err)
+		}
+		if req.URL.Path != "/api/ppt/update-outline" || req.Form.Get("task_id") != "other-user-task" {
+			t.Fatal("unexpected upstream request")
+		}
+		return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(`{"success":true}`)), Request: req}, nil
+	})}
+	req := httptest.NewRequest(http.MethodPost, "/api/youyou/ppt/update-outline", strings.NewReader(`{"task_id":"other-user-task","outline":["fictitious-change"]}`))
+	req = req.WithContext(context.WithValue(req.Context(), "userID", int64(999)))
+	w := httptest.NewRecorder()
+	youyouPptUpdateOutlineHandler(w, req)
+	if !called || w.Code != 200 {
+		t.Fatalf("unscoped update was not reproduced: %d %s", w.Code, w.Body.String())
+	}
+}
+
+func TestSecurityAuditS3ImageKindsAcceptActiveContent(t *testing.T) {
+	cfg := s3StorageConfig{Enabled: true, PathStyle: true, Endpoint: "https://storage.invalid", Region: "auto", Bucket: "audit-bucket", AccessKey: "fictitious-key", SecretKey: "fictitious-secret", PublicBase: "https://assets.invalid", Prefix: "uploads"}
+	for _, kind := range []string{"gallery", "avatar", "chat"} {
+		t.Run(kind, func(t *testing.T) {
+			result, err := presignUserUpload(context.Background(), cfg, 999, s3UploadPresignRequest{Kind: kind, Filename: "audit.html", ContentType: "text/html", Size: 20})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if result.Headers["Content-Type"] != "text/html" || result.Headers["Content-Disposition"] != "" || !strings.HasSuffix(result.URL, ".html") {
+				t.Fatal("active content acceptance was not reproduced")
+			}
+		})
+	}
+}
+
+func TestSecurityAuditYouyouStatusWithoutOwnerLookup(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		handler http.HandlerFunc
+	}{
+		{"paper", youyouPaperStatusHandler}, {"dedup", youyouRewriteStatusHandler},
+		{"polish", youyouPolishStatusHandler}, {"format", youyouFormatStatusHandler},
+		{"literature", youyouLiteratureStatusHandler}, {"ppt", youyouPptStatusHandler},
+		{"internship_log", youyouInternshipLogStatusHandler}, {"internship_weekly", youyouInternshipWeeklyStatusHandler}, {"internship_report", youyouInternshipReportStatusHandler},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			mock := xtTestDB(t)
+			previousCache, previousToken, previousClient := HuoyuanCache, youyouToken, globalHttpClient
+			previousKey := huoyuanAesKey
+			if err := InitHuoyuanAesKey("fictitious-audit-only-key"); err != nil {
+				t.Fatal(err)
+			}
+			fakeSource := HuoyuanRow{URL: "https://upstream.invalid", User: "fake", Pass: "fake"}
+			if err := EncryptHuoyuanFields(&fakeSource); err != nil {
+				t.Fatal(err)
+			}
+			HuoyuanCache = NewRedisJSONCache[string, *HuoyuanRow](-1, "offline-audit", time.Minute)
+			youyouToken = "fictitious-shared-upstream-token"
+			t.Cleanup(func() {
+				HuoyuanCache, youyouToken, globalHttpClient = previousCache, previousToken, previousClient
+				huoyuanAesKey = previousKey
+			})
+			mock.ExpectQuery("SELECT hid, pt, name, url, user, pass, status FROM lc_study_huoyuan").WithArgs("优优").WillReturnRows(sqlmock.NewRows([]string{"hid", "pt", "url", "user", "pass", "status"}).AddRow("999", "优优", fakeSource.URL, fakeSource.User, fakeSource.Pass, 1))
+			called := false
+			globalHttpClient = &http.Client{Transport: auditOfflineRoundTripper(func(req *http.Request) (*http.Response, error) {
+				called = true
+				if !strings.HasSuffix(req.URL.Path, "/other-user-task") || req.Header.Get("Cookie") != "auth_token=fictitious-shared-upstream-token" {
+					t.Fatal("unexpected upstream request")
+				}
+				return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(`{"status":"processing","private_content":"fictitious-other-user-content"}`)), Request: req}, nil
+			})}
+			router := chi.NewRouter()
+			router.Get("/status/{taskId}", tc.handler)
+			req := httptest.NewRequest(http.MethodGet, "/status/other-user-task", nil)
+			req = req.WithContext(context.WithValue(req.Context(), "userID", int64(999)))
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, req)
+			if !called || w.Code != 200 || !strings.Contains(w.Body.String(), "fictitious-other-user-content") {
+				t.Fatalf("unscoped read was not reproduced: %d %s", w.Code, w.Body.String())
+			}
+		})
+	}
+}

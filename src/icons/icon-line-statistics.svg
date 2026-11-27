@@ -1,0 +1,14 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad-statistics" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B5CF6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7C3AED;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <circle cx="512" cy="512" r="480" fill="url(#grad-statistics)"/>
+  <rect x="192" y="288" width="640" height="448" rx="48" fill="#FFFFFF"/>
+  <rect x="256" y="352" width="96" height="320" rx="16" fill="#8B5CF6"/>
+  <rect x="384" y="448" width="96" height="224" rx="16" fill="#8B5CF6" opacity="0.7"/>
+  <rect x="512" y="384" width="96" height="288" rx="16" fill="#8B5CF6" opacity="0.7"/>
+  <rect x="640" y="416" width="96" height="256" rx="16" fill="#8B5CF6"/>
+</svg>
