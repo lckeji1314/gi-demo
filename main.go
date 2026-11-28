@@ -1406,7 +1406,7 @@ func panicRecoveryMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
 			if err := recover(); err != nil {
-				log.Printf("[PANIC RECOVERED] method=%s path=%s remote=%s error=%v stack=%s", r.Method, safeRequestURL(r), r.RemoteAddr, err, debug.Stack())
+				log.Printf("[PANIC RECOVERED] method=%s path=%s remote=%s error=%v stack=%s", r.Method, safeRequestURL(r), getClientIP(r), err, debug.Stack())
 				w.Header().Set("Content-Type", "application/json; charset=utf-8")
 				w.WriteHeader(http.StatusInternalServerError)
 				_, writeErr := w.Write([]byte(`{"success":false,"message":"服务器内部错误，请稍后重试","code":500}`))

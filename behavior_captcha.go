@@ -74,7 +74,7 @@ func getConfiguredCaptchaType() (string, error) {
 
 func allowCaptchaChallenge(w http.ResponseWriter, r *http.Request) bool {
 	setCaptchaNoStore(w)
-	clientIP := getClientIPBestEffort(r)
+	clientIP := getClientIP(r)
 	if !checkCaptchaRefreshRate(clientIP) {
 		sendError(w, "请求过于频繁，请稍后再试", http.StatusTooManyRequests)
 		return false

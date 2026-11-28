@@ -40,7 +40,7 @@ func registerHandlerPuzzle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	clientIP := getClientIPBestEffort(r)
+	clientIP := getClientIP(r)
 	if regIPCache.Get(clientIP) != nil {
 		sendError(w, "当前 IP 今日已注册过账号，请勿频繁操作", 400)
 		return

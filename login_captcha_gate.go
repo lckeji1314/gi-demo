@@ -142,7 +142,7 @@ func loginCaptchaRequiredHandler(w http.ResponseWriter, r *http.Request) {
 	if len(username) > 64 {
 		username = username[:64]
 	}
-	required, failures, threshold := loginCaptchaRequired(getClientIPBestEffort(r), username)
+	required, failures, threshold := loginCaptchaRequired(getClientIP(r), username)
 	sendSuccess(w, map[string]interface{}{
 		"required":  required,
 		"failures":  failures,

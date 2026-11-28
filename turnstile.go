@@ -176,7 +176,7 @@ func verifyTurnstileToken(ctx context.Context, cfg turnstileConfig, token, scene
 
 func turnstileVerifyHandler(w http.ResponseWriter, r *http.Request, req puzzleCaptchaVerifyRequest) {
 	// Apply a separate budget to Siteverify calls, including failed submissions.
-	if !checkCaptchaRefreshRate("turnstile-verify:" + getClientIPBestEffort(r)) {
+	if !checkCaptchaRefreshRate("turnstile-verify:" + getClientIP(r)) {
 		sendError(w, "请求过于频繁，请稍后再试", http.StatusTooManyRequests)
 		return
 	}
@@ -185,7 +185,7 @@ func turnstileVerifyHandler(w http.ResponseWriter, r *http.Request, req puzzleCa
 		sendError(w, err.Error(), http.StatusServiceUnavailable)
 		return
 	}
-	if err := verifyTurnstileToken(r.Context(), cfg, req.Token, req.Scene, getClientIPBestEffort(r)); err != nil {
+	if err := verifyTurnstileToken(r.Context(), cfg, req.Token, req.Scene, getClientIP(r)); err != nil {
 		sendError(w, err.Error(), http.StatusForbidden)
 		return
 	}

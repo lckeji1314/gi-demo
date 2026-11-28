@@ -208,7 +208,7 @@ func (s *AuthService) LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	clientIP := getClientIPBestEffort(r)
+	clientIP := getClientIP(r)
 	isSecondStage := strings.TrimSpace(req.LoginTicket) != ""
 	if !isSecondStage {
 		// 本地图形验证码按失败次数触发；Turnstile 为无感类型，始终校验。

@@ -102,7 +102,7 @@ func requestErrorLoggingMiddleware(next http.Handler) http.Handler {
 		ctx = context.WithValue(ctx, requestLogContextKey{}, requestLogContext{
 			Method: r.Method,
 			Path:   safeRequestURL(r),
-			Remote: r.RemoteAddr,
+			Remote: getClientIP(r),
 		})
 		defer diagnostics.flush()
 		next.ServeHTTP(lrw, r.WithContext(ctx))
@@ -119,7 +119,7 @@ func requestErrorLoggingMiddleware(next http.Handler) http.Handler {
 				lrw.status,
 				lrw.bytes,
 				time.Since(start),
-				r.RemoteAddr,
+				getClientIP(r),
 				r.UserAgent(),
 				lrw.errorCaller,
 				lrw.errorDetail,

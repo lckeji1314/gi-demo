@@ -69,7 +69,7 @@ func sendForgotPasswordCodeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	clientIP := getClientIPBestEffort(r)
+	clientIP := getClientIP(r)
 	if clientIP != "" && !allowForgotPasswordRate("ip:"+clientIP, forgotPasswordIPMax, forgotPasswordIPWindow) {
 		sendError(w, "操作过于频繁，请稍后再试", 429)
 		return
@@ -242,7 +242,7 @@ func resetPasswordByCodeHandler(w http.ResponseWriter, r *http.Request) {
 	invalidateUserCache(record.UID)
 	revokeUserRefreshTokens(record.UID)
 
-	clientIP := getClientIPBestEffort(r)
+	clientIP := getClientIP(r)
 	_ = insertLog("找回密码", fmt.Sprintf("账号 %s 通过推送验证码重置密码成功，IP：%s", record.Username, clientIP), decimal.Zero, decimal.Zero, record.UID)
 	PushPasswordChange(record.UID, record.Username, clientIP, "")
 

@@ -352,7 +352,7 @@ func executePasswordChange(w http.ResponseWriter, r *http.Request, uid int64, ne
 	sendSuccess(w, nil, "密码修改成功，请重新登录")
 
 	// 异步推送密码修改通知
-	clientIP := getClientIPBestEffort(r)
+	clientIP := getClientIP(r)
 	userRow, _ := getUserRowByUID(uid)
 	username := ""
 	if userRow != nil {

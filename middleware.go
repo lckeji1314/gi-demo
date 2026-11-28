@@ -126,7 +126,7 @@ func adminAuthMiddleware(next http.Handler) http.Handler {
 			zap.L().Warn("权限拒绝: 非管理员访问管理接口",
 				zap.Int64("uid", uid),
 				zap.String("path", r.URL.Path),
-				zap.String("ip", getClientIPBestEffort(r)),
+				zap.String("ip", getClientIP(r)),
 			)
 			sendError(w, "权限不足：需要管理员权限", 403)
 			return
@@ -210,7 +210,7 @@ func apiKeyAuthMiddlewareWithError(next http.Handler, writeError func(http.Respo
 		}
 
 		// 6. 校验 IP 白名单（对接必填，为空直接拒绝）
-		clientIP := getClientIPBestEffort(r)
+		clientIP := getClientIP(r)
 		ipWhitelist := strings.TrimSpace(authInfo.IpAddress)
 
 		if ipWhitelist == "" {
@@ -222,6 +222,9 @@ func apiKeyAuthMiddlewareWithError(next http.Handler, writeError func(http.Respo
 		clientParsedIP := net.ParseIP(clientIP)
 		for _, allowedIP := range strings.Split(ipWhitelist, ",") {
 			allowed := strings.TrimSpace(allowedIP)
+			if allowed == "" {
+				continue
+			}
 			if allowed == clientIP {
 				ipAllowed = true
 				break
@@ -435,7 +438,7 @@ func recordActivity(uid int64, r *http.Request) {
 	now := time.Now()
 	UserActivityCache.Set(uid, UserActivity{
 		LastOperationTime: now.Format("2006-01-02 15:04:05"),
-		LastOperationIP:   getClientIPBestEffort(r),
+		LastOperationIP:   getClientIP(r),
 		LastSeen:          now,
 	}, CacheDefaultTTL)
 }

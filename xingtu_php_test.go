@@ -129,7 +129,8 @@ func TestXingtuPHPDockAuthAndIPPolicy(t *testing.T) {
 			}))
 			r := httptest.NewRequest(http.MethodPost, "/api/v1/xt/api.php?act=add", strings.NewReader("login_uid=Abc_123&login_key=test-key&form%5Buid%5D=1"))
 			r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-			r.RemoteAddr = "192.0.2.10:1234"
+			r.Header.Set("X-Visitor-IP", "192.0.2.10")
+			r.RemoteAddr = "198.51.100.20:1234"
 			w := httptest.NewRecorder()
 			handler.ServeHTTP(w, r)
 			if called != tc.ok || w.Code != 200 || gjson.Get(w.Body.String(), "success").Bool() != tc.ok {
@@ -156,7 +157,11 @@ func TestXingtuPHPClientCallsGoDock(t *testing.T) {
 		}
 		xtPHPWrite(w, true, 200, "获取成功", []map[string]any{{"id": "1", "name": "模拟项目", "price": "0.123456"}}, nil)
 	})).ServeHTTP)
-	server := httptest.NewServer(router)
+	// Simulate the ingress proxy supplying the visitor IP for the PHP client.
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.Header.Set("X-Visitor-IP", "127.0.0.1")
+		router.ServeHTTP(w, r)
+	}))
 	defer server.Close()
 	script := `<?php
 require $argv[1].'/xt/ApiService.php';

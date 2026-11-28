@@ -665,13 +665,7 @@ func rechargeSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	outTradeNo := GenerateOrderID()
 	name := fmt.Sprintf("在线充值-%s 学费", FormatPrice(req.Amount, ctx))
 
-	clientIP := r.Header.Get("X-Real-IP")
-	if clientIP == "" {
-		clientIP = r.Header.Get("X-Forwarded-For")
-	}
-	if clientIP == "" {
-		clientIP = strings.Split(r.RemoteAddr, ":")[0]
-	}
+	clientIP := getClientIP(r)
 
 	nowTime := time.Now()
 	now := nowTime.Format("2006-01-02 15:04:05")

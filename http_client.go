@@ -6,12 +6,9 @@ import (
 	"fmt"
 	json "github.com/json-iterator/go"
 	"io"
-	"net"
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
-	"sync"
 	"time"
 )
 
@@ -36,54 +33,14 @@ var globalHttpClient = &http.Client{
 }
 
 // ================================
-// getClientIPBestEffort 尝试获取客户端真实IP
-var (
-	trustedProxyCountOnce  sync.Once
-	trustedProxyCountValue int
-)
-
-func getTrustedProxyCount() int {
-	trustedProxyCountOnce.Do(func() {
-		n, err := strconv.Atoi(strings.TrimSpace(getEnv("TRUSTED_PROXY_COUNT", "0")))
-		if err != nil || n < 0 {
-			trustedProxyCountValue = 0
-			return
-		}
-		trustedProxyCountValue = n
-	})
-	return trustedProxyCountValue
+// getClientIP 仅从 X-Visitor-IP 标头读取客户端 IP；标头缺失或为空时返回空字符串，不使用其他来源。
+func getClientIP(r *http.Request) string {
+	return r.Header.Get("X-Visitor-IP")
 }
 
+// getClientIPBestEffort 兼容旧调用方；同样仅读取 X-Visitor-IP，不使用其他来源。
 func getClientIPBestEffort(r *http.Request) string {
-	remoteIP := r.RemoteAddr
-	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
-		remoteIP = host
-	}
-
-	trustedProxyCount := getTrustedProxyCount()
-
-	if trustedProxyCount <= 0 {
-		return remoteIP
-	}
-	var chain []string
-	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		for _, p := range strings.Split(xff, ",") {
-			if ip := strings.TrimSpace(p); ip != "" {
-				chain = append(chain, ip)
-			}
-		}
-	}
-	chain = append(chain, remoteIP)
-
-	idx := len(chain) - 1 - trustedProxyCount
-	if idx < 0 {
-		return remoteIP
-	}
-	candidate := strings.TrimSpace(chain[idx])
-	if net.ParseIP(candidate) == nil {
-		return remoteIP
-	}
-	return candidate
+	return getClientIP(r)
 }
 
 // ================================

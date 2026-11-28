@@ -106,7 +106,8 @@ func TestJuziPHPDockAuthIPAndActivePolicy(t *testing.T) {
 			values := url.Values{"login_uid": {"Abc_123"}, "login_key": {"secret"}, "act": {"list"}, "payload": {`{"uid":1}`}}
 			r := httptest.NewRequest(http.MethodPost, "/api/v1/juzi_sport/api.php", strings.NewReader(values.Encode()))
 			r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-			r.RemoteAddr = "192.0.2.10:1234"
+			r.Header.Set("X-Visitor-IP", "192.0.2.10")
+			r.RemoteAddr = "198.51.100.20:1234"
 			w := httptest.NewRecorder()
 			handler.ServeHTTP(w, r)
 			if called != tc.want || w.Code != 200 || gjson.Get(w.Body.String(), "success").Bool() != tc.want {

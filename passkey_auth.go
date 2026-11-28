@@ -266,7 +266,7 @@ func checkPasskeyRateLimit(r *http.Request) error {
 	if LoginIPRateCache == nil {
 		return nil
 	}
-	key := "passkey:" + getClientIPBestEffort(r)
+	key := "passkey:" + getClientIP(r)
 	allowed, _, err := redisAtomicFixedWindowAllow(LoginIPRateCache, key, passkeyRateLimit, time.Minute)
 	if err != nil {
 		return err
@@ -720,7 +720,7 @@ WHERE id = ? AND uid = ? AND rp_id = ? AND revoked_at IS NULL AND sign_count = ?
 			return
 		}
 		sendSuccess(w, map[string]interface{}{"accessToken": accessToken}, "登录成功")
-		clientIP := getClientIPBestEffort(r)
+		clientIP := getClientIP(r)
 		logCtx, logCancel := context.WithTimeout(r.Context(), time.Second)
 		remainBal, _ := getUserMoneyDecimal(logCtx, storedRow.UID)
 		logCancel()

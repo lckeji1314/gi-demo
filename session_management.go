@@ -75,7 +75,7 @@ func recordLoginSession(uid int64, r *http.Request, refreshUUID, method string) 
 		UID:                uid,
 		SID:                sid,
 		RawUA:              r.UserAgent(),
-		IP:                 getClientIPBestEffort(r),
+		IP:                 getClientIP(r),
 		Method:             method,
 		LoginAt:            now,
 		LastSeenAt:         now,

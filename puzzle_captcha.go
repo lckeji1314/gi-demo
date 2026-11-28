@@ -117,7 +117,7 @@ func puzzleCaptchaNewHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	setCaptchaNoStore(w)
-	clientIP := getClientIPBestEffort(r)
+	clientIP := getClientIP(r)
 	if !checkCaptchaRefreshRate(clientIP) {
 		sendError(w, "请求过于频繁，请稍后再试", http.StatusTooManyRequests)
 		return
@@ -414,7 +414,7 @@ func validatePuzzleTrack(track []puzzleCaptchaPoint, duration int) bool {
 }
 
 func captchaRequestHash(r *http.Request) string {
-	ip := getClientIPBestEffort(r)
+	ip := getClientIP(r)
 	ua := r.Header.Get("User-Agent")
 	acceptLang := r.Header.Get("Accept-Language")
 	acceptEnc := r.Header.Get("Accept-Encoding")

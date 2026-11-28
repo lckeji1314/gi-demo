@@ -283,7 +283,8 @@ func TestPojiePHPAuthRequiresDockKeyIPAndActiveAccount(t *testing.T) {
 			body := url.Values{"uid": {"dock-id"}, "key": {"secret"}, "act": {"list"}}.Encode()
 			r := httptest.NewRequest(http.MethodPost, "/upstream.php", strings.NewReader(body))
 			r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-			r.RemoteAddr = "192.0.2.10:1234"
+			r.Header.Set("X-Visitor-IP", "192.0.2.10")
+			r.RemoteAddr = "198.51.100.20:1234"
 			w := httptest.NewRecorder()
 			handler.ServeHTTP(w, r)
 			if called != tc.want || gjson.Get(w.Body.String(), "success").Bool() != tc.want {
@@ -366,7 +367,11 @@ func TestPojiePHPToGoHTTPContract(t *testing.T) {
 	}
 	router := chi.NewRouter()
 	router.Route("/api/v1/pojie", registerPojieDockEndpoints)
-	server := httptest.NewServer(router)
+	// Simulate the ingress proxy supplying the visitor IP for the PHP client.
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.Header.Set("X-Visitor-IP", "127.0.0.1")
+		router.ServeHTTP(w, r)
+	}))
 	defer server.Close()
 	script := `<?php
 function pojie_cfg_raw() { return ['url'=>'https://example.com/api/v1/','admin'=>'fixture-uid','token'=>'fixture-key']; }
