@@ -474,8 +474,8 @@ function handlePasteConfirm() {
 // ============ 提交 + 轮询 ============
 const submitting = ref(false)
 
-const { start: startPoll } = usePollTask(async (taskId: string) => {
-  const res = await getYouyouLiteratureStatus(taskId)
+const { start: startPoll, stop: stopPoll } = usePollTask(async (taskId: string) => {
+  const res = await getYouyouLiteratureStatus(taskId, true)
   return res.data as { status: string, [k: string]: any }
 })
 
@@ -524,10 +524,11 @@ async function generateReview() {
         fetchHistory()
       },
       (data: any) => {
-        Message.error(data?.message || '文献综述生成失败，费用已退回')
+        Message.error(data?.message || '文献综述生成失败')
         refreshBalance()
         fetchHistory()
-      }
+      },
+      (data) => patchHistoryProgress(taskId, data)
     )
   } catch {
     /* 拦截器已提示 */
@@ -608,15 +609,18 @@ const historyPage = ref(1)
 const historyPageSize = 10
 const historyLoading = ref(false)
 
+let historyRequest = 0
 async function fetchHistory() {
+  const request = ++historyRequest
   historyLoading.value = true
   try {
     const res = await getYouyouLiteratureHistory({ page: historyPage.value, pageSize: historyPageSize })
+    if (request !== historyRequest) return
     history.value = res.data?.records || []
     historyTotal.value = res.data?.total || 0
     // 对处理中的任务启动轮询
     history.value.forEach((task) => {
-      if (task.status === 'processing' || task.status === 'pending') {
+      if (['processing', 'pending', 'queued'].includes(task.status)) {
         startPoll(
           task.task_id,
           () => fetchHistory(),
@@ -631,7 +635,7 @@ async function fetchHistory() {
   } catch {
     /* 拦截器已提示 */
   } finally {
-    historyLoading.value = false
+    if (request === historyRequest) historyLoading.value = false
   }
 }
 
@@ -643,6 +647,7 @@ function onHistoryPage(page: number) {
 async function remove(taskId: string) {
   try {
     await deleteYouyouLiterature(taskId)
+    stopPoll(taskId)
     Message.success('删除成功')
     fetchHistory()
   } catch {

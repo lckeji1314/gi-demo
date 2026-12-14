@@ -56,7 +56,7 @@ export function generateYouyouTaskbookByFile(file: File) {
 
 // 3. 查询任务状态（轮询）
 export function getYouyouTaskbookStatus(taskId: string) {
-  return http.get<YouyouTaskbookStatus>(`/youyou/taskbook/status/${encodeURIComponent(taskId)}`)
+  return http.get<YouyouTaskbookStatus>(`/youyou/taskbook/status/${encodeURIComponent(taskId)}`, undefined, { silent: true })
 }
 
 // 4. 历史列表（本地分页）

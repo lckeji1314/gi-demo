@@ -1073,6 +1073,7 @@ func main() {
 	defer cancel()
 	go startLogWorker(ctx, 50, 2*time.Second)
 	go StartZhiwenRetention(ctx)
+	go StartYouyouSync(ctx)
 	// 启动订单操作日志异步落库 Worker（削峰填谷）
 	go startOrderLogWorker(ctx, 50, 2*time.Second)
 	// 启动商品动态异步落库 Worker（供用户端项目动态页）

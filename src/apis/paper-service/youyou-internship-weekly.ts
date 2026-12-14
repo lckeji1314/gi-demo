@@ -52,7 +52,7 @@ export function generateYouyouWeekly(data: YouyouWeeklyParams) {
 }
 
 export function getYouyouWeeklyStatus(taskId: string) {
-  return http.get<YouyouWeeklyStatus>(`/youyou/internship/weekly/status/${encodeURIComponent(taskId)}`)
+  return http.get<YouyouWeeklyStatus>(`/youyou/internship/weekly/status/${encodeURIComponent(taskId)}`, undefined, { silent: true })
 }
 
 export function getYouyouWeeklyHistory(params: { page?: number, pageSize?: number }, config?: AxiosRequestConfig) {

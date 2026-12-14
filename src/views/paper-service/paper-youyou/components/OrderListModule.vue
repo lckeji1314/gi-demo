@@ -195,6 +195,7 @@ import {
 } from '@/apis/paper-service/youyou-paper'
 import { useDevice } from '@/hooks'
 import { getUserProfile } from '@/views/profile/user/api'
+import { usePollTask } from './common/usePollTask'
 
 defineOptions({ name: 'OrderListModule' })
 
@@ -217,7 +218,8 @@ const productTypes = [
 const statusOptions = [
   { value: 'pending', label: '排队中' },
   { value: 'processing', label: '生成中' },
-  { value: 'completed', label: '已完成' }
+  { value: 'completed', label: '已完成' },
+  { value: 'failed', label: '生成失败' }
 ]
 
 const search = reactive({
@@ -233,9 +235,11 @@ const total = ref(0)
 const loading = ref(false)
 const syncing = ref(false)
 const selectedKeys = ref<string[]>([])
-let autoRefreshTimer: ReturnType<typeof setInterval> | null = null
+let autoRefreshTimer: ReturnType<typeof setTimeout> | undefined
+let listRequest = 0
+let disposed = false
 
-// 每行的“生成中”标记（按 task_id）。供 checkAutoRefresh 与模板使用，需在前面声明。
+// 每行的两种补生成任务独立跟踪。
 const taskbookGenerating = reactive<Record<string, boolean>>({})
 const proposalGenerating = reactive<Record<string, boolean>>({})
 
@@ -244,6 +248,9 @@ const rowSelection: TableRowSelection = { type: 'checkbox', showCheckedAll: true
 const totalPages = computed(() => Math.ceil(total.value / search.page_size))
 
 async function loadPapers(silent = false) {
+  if (disposed) return false
+  clearTimeout(autoRefreshTimer)
+  const request = ++listRequest
   if (!silent) loading.value = true
   try {
     const res = await getYouyouPaperList(
@@ -256,27 +263,18 @@ async function loadPapers(silent = false) {
       },
       { silent }
     )
+    if (disposed || request !== listRequest) return false
     items.value = res.data?.items || []
     total.value = res.data?.total || 0
-    checkAutoRefresh()
+    return true
   } catch {
-    /* 拦截器已提示（静默时忽略） */
+    return false
   } finally {
-    if (!silent) loading.value = false
-  }
-}
-
-// 有未完成任务、或有正在补生成的任务书/开题时，启动 8s 静默自动刷新；全部完成后停止。
-function checkAutoRefresh() {
-  const hasPending = items.value.some((p) => ['pending', 'processing', 'queued'].includes(p.status))
-  const hasGenerating = Object.values(taskbookGenerating).some(Boolean) || Object.values(proposalGenerating).some(Boolean)
-  if (hasPending || hasGenerating) {
-    if (!autoRefreshTimer) {
-      autoRefreshTimer = setInterval(() => loadPapers(true), 8000)
+    if (!disposed && request === listRequest) {
+      loading.value = false
+      const pending = items.value.some((p) => !['completed', 'failed'].includes(p.status))
+      if (pending) autoRefreshTimer = setTimeout(() => loadPapers(true), 8000)
     }
-  } else if (autoRefreshTimer) {
-    clearInterval(autoRefreshTimer)
-    autoRefreshTimer = null
   }
 }
 
@@ -340,8 +338,8 @@ async function syncPendingStatus() {
   }
   syncing.value = true
   try {
-    await loadPapers(true)
-    Message.success('同步完成')
+    if (await loadPapers(true)) Message.success('订单列表已刷新')
+    else if (!disposed) Message.error('刷新失败，请稍后重试')
   } finally {
     syncing.value = false
   }
@@ -358,10 +356,15 @@ const priceScale = ref(2)
 const balance = ref(0)
 const balanceLoaded = ref(false)
 
-// 轮询计时器与次数（按 task_id），便于卸载时清理。
-const pollTimers: Record<string, ReturnType<typeof setTimeout>> = {}
-const POLL_INTERVAL = 3000
-const POLL_MAX = 100 // 100 × 3s = 5 分钟，开题/任务书生成耗时较长
+// 任务书与开题报告使用相同的论文 ID，分别跟踪两类附件。
+const { start: pollTaskbook } = usePollTask(async (id) => {
+  const { data } = await getYouyouTaskbookStatus(id)
+  return { ...data, status: data.has_task_book ? 'completed' : (data.status === 'failed' ? 'failed' : 'processing') }
+}, { maxAttempts: 100 })
+const { start: pollProposal } = usePollTask(async (id) => {
+  const { data } = await getYouyouProposalStatus(id)
+  return { ...data, status: data.has_proposal ? 'completed' : (data.status === 'failed' ? 'failed' : 'processing') }
+}, { maxAttempts: 100 })
 
 // 弹窗状态
 const confirmVisible = ref(false)
@@ -433,48 +436,25 @@ async function confirmGenerate() {
 function startPoll(taskId: string, type: GenType) {
   const flags = type === 'taskbook' ? taskbookGenerating : proposalGenerating
   flags[taskId] = true
-  let attempt = 0
-
-  const tick = async () => {
-    attempt++
-    try {
-      const res = type === 'taskbook'
-        ? await getYouyouTaskbookStatus(taskId)
-        : await getYouyouProposalStatus(taskId)
-      const done = type === 'taskbook' ? res.data?.has_task_book : res.data?.has_proposal
-      if (done) {
-        flags[taskId] = false
-        delete pollTimers[taskId]
-        await loadPapers(true)
-        Message.success(type === 'taskbook' ? '任务书生成完成' : '开题报告生成完成')
-        return
-      }
-      // 仍在生成、或未达上限：继续轮询。
-      if (res.data?.generating || attempt < POLL_MAX) {
-        pollTimers[taskId] = setTimeout(tick, POLL_INTERVAL)
-        return
-      }
-      // 既未完成、也未在生成、且已到上限：视为失败。
+  const poll = type === 'taskbook' ? pollTaskbook : pollProposal
+  const label = type === 'taskbook' ? '任务书' : '开题报告'
+  poll(
+    taskId,
+    () => {
       flags[taskId] = false
-      delete pollTimers[taskId]
-      Message.error(res.data?.message || (type === 'taskbook' ? '任务书生成失败' : '开题报告生成失败'))
-    } catch {
-      // 网络抖动：在上限内继续重试。
-      if (attempt < POLL_MAX) {
-        pollTimers[taskId] = setTimeout(tick, POLL_INTERVAL)
-      } else {
-        flags[taskId] = false
-        delete pollTimers[taskId]
-      }
+      loadPapers(true)
+      Message.success(`${label}生成完成`)
+    },
+    (data) => {
+      flags[taskId] = false
+      Message.error(data.message || `${label}生成失败`)
     }
-  }
-
-  pollTimers[taskId] = setTimeout(tick, POLL_INTERVAL)
+  )
 }
 
 // ============ 展示 ============
 function statusText(s: string) {
-  return ({ pending: '排队中', queued: '排队中', processing: '生成中', completed: '已完成', failed: '已退款' } as Record<string, string>)[s] || s
+  return ({ pending: '排队中', queued: '排队中', processing: '生成中', completed: '已完成', failed: '生成失败' } as Record<string, string>)[s] || s
 }
 function statusColor(s: string) {
   return ({ pending: 'gray', queued: 'gray', processing: 'orange', completed: 'green', failed: 'red' } as Record<string, string>)[s] || 'gray'
@@ -500,11 +480,8 @@ onMounted(async () => {
   loadPapers()
 })
 onBeforeUnmount(() => {
-  if (autoRefreshTimer) {
-    clearInterval(autoRefreshTimer)
-    autoRefreshTimer = null
-  }
-  Object.values(pollTimers).forEach((t) => clearTimeout(t))
+  disposed = true
+  clearTimeout(autoRefreshTimer)
 })
 </script>
 

@@ -72,7 +72,7 @@ export function generateYouyouPpt(taskId: string, title?: string) {
 
 // 5. 查询任务状态（轮询）
 export function getYouyouPptStatus(taskId: string) {
-  return http.get<YouyouPptStatus>(`/youyou/ppt/status/${encodeURIComponent(taskId)}`)
+  return http.get<YouyouPptStatus>(`/youyou/ppt/status/${encodeURIComponent(taskId)}`, undefined, { silent: true })
 }
 
 // 7. 历史列表（本地分页）

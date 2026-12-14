@@ -98,11 +98,11 @@
           type="primary"
           size="large"
           class="yy-submit"
-          :loading="submitting || polling"
+          :loading="submitting"
           @click="submit"
         >
-          <template v-if="!submitting && !polling" #icon><IconCheck /></template>
-          {{ submitting ? '正在提交...' : (polling ? '正在生成...' : '开始生成实习报告') }}
+          <template v-if="!submitting" #icon><IconCheck /></template>
+          {{ submitting ? '正在提交...' : '开始生成实习报告' }}
         </a-button>
       </div>
     </section>
@@ -144,7 +144,7 @@
                 下载链接已过期
               </a-tag>
               <a-tag v-else-if="task.status === 'failed'" color="red">
-                失败（已退款）
+                生成失败
               </a-tag>
               <a-button
                 v-if="task.status === 'completed' && !task.download_expired"
@@ -285,10 +285,32 @@ const pageSize = 10
 // ============ 提交 + 轮询 ============
 const submitting = ref(false)
 
-const { polling, start: startPoll } = usePollTask(async (taskId: string) => {
+const { start: startPoll } = usePollTask(async (taskId: string) => {
   const res = await getYouyouInternshipReportStatus(taskId)
   return res.data as { status: string, [k: string]: any }
 })
+
+function pollReport(taskId: string) {
+  const update = (data: { status: string, progress?: number, message?: string }) => {
+    const task = tasks.value.find((t) => t.task_id === taskId)
+    if (!task) return
+    task.status = data.status
+    if (data.progress !== undefined) task.progress = Number(data.progress) || 0
+    if (data.message) task.message = data.message
+  }
+  startPoll(
+    taskId,
+    (data) => {
+      update(data)
+      Message.success('实习报告生成完成')
+    },
+    (data) => {
+      update(data)
+      Message.error('实习报告生成失败')
+    },
+    update
+  )
+}
 
 async function submit() {
   if (!form.company.trim()) {
@@ -352,24 +374,7 @@ async function submit() {
     form.word_count = 3000
     form.work_content = ''
 
-    startPoll(
-      taskId,
-      () => {
-        Message.success('生成完成')
-        fetchHistory()
-      },
-      () => {
-        Message.error('生成失败')
-        fetchHistory()
-      },
-      (data: any) => {
-        const idx = tasks.value.findIndex((t) => t.task_id === taskId)
-        if (idx === -1) return
-        if (data?.status) tasks.value[idx].status = data.status
-        if (data?.progress !== undefined) tasks.value[idx].progress = Number(data.progress) || 0
-        if (data?.message) tasks.value[idx].message = data.message
-      }
-    )
+    pollReport(taskId)
   } catch {
     /* 拦截器已提示 */
   } finally {
@@ -397,8 +402,8 @@ async function fetchHistory() {
     const res = await getYouyouInternshipReportHistory({ page: 1, pageSize: 100 })
     const records: YouyouInternshipReportHistoryRow[] = res.data?.records || []
     tasks.value = records.map((r) => {
-      const isExpired = expiredFromRow(r)
-      const status = isExpired ? 'completed' : (r.status || '').toLowerCase().trim()
+      const status = (r.status || '').toLowerCase().trim()
+      const isExpired = status === 'completed' && expiredFromRow(r)
       const progress = isExpired || status === 'completed' || status === 'failed' ? 100 : 0
       return {
         task_id: r.task_id,
@@ -410,6 +415,9 @@ async function fetchHistory() {
         download_expired: isExpired
       }
     })
+    for (const task of tasks.value) {
+      if (['processing', 'pending', 'queued'].includes(task.status)) pollReport(task.task_id)
+    }
   } catch {
     /* 拦截器已提示 */
   }

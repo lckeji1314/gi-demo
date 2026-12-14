@@ -321,6 +321,9 @@ func doYouyouRequest(ctx context.Context, method, path string, body []byte, isRe
 	respBody, readErr := io.ReadAll(resp.Body)
 	observeYouyouResponse(ctx, path, resp.StatusCode, respBody)
 	if readErr != nil {
+		if method == http.MethodGet {
+			return respBody, resp.StatusCode, readErr
+		}
 		logUpstreamFailure(ctx, path, readErr, string(respBody))
 	}
 	if resp.StatusCode == http.StatusUnauthorized && !isRetry {
@@ -427,39 +430,59 @@ func chargeYouyouAfterSuccess(ctx context.Context, uid int64, serviceType, taskI
 	return orderID, nil
 }
 
-// refundYouyouByTask 自动退款(仅 literature/ppt 调用):按 task_id + service_type 找订单,未退过才退。
-// 注:订单单表 lc_study_yy_order 按 service_type 区分 12 模块,task_id 仅在单个服务内唯一,
-// 故必须带 service_type 过滤,避免跨模块串改/误退。
-func refundYouyouByTask(ctx context.Context, taskID, serviceType, reason, logName string) error {
-	var row struct {
-		UID        int64           `db:"uid"`
-		FinalPrice decimal.Decimal `db:"final_price"`
-		Refunded   int             `db:"refunded"`
-	}
-	err := db.GetContext(ctx, &row,
-		"SELECT uid, final_price, refunded FROM lc_study_yy_order WHERE task_id = ? AND service_type = ? LIMIT 1", taskID, serviceType)
-	if err == sql.ErrNoRows {
-		return nil
-	}
-	if err != nil {
+func youyouLedger(ctx context.Context, tx *sqlx.Tx, uid int64, amount decimal.Decimal, title, content string) error {
+	var balance decimal.Decimal
+	if err := tx.GetContext(ctx, &balance, "SELECT COALESCE(money, 0) FROM lc_study_user WHERE uid = ?", uid); err != nil {
 		return err
 	}
-	if row.Refunded == 1 || !row.FinalPrice.GreaterThan(decimal.Zero) {
-		return nil
-	}
+	_, err := tx.ExecContext(ctx, `INSERT INTO lc_study_logs
+		(title, content, operation_time, consume_amount, remaining_amount, uid) VALUES (?, ?, ?, ?, ?, ?)`,
+		title, content, time.Now().Format("2006-01-02 15:04:05"), amount.String(), balance.String(), uid)
+	return err
+}
+
+// 文献综述和答辩 PPT 仅对已扣费订单退款。先锁订单，再在同一事务内记账，
+// 避免页面、列表和后台同时收到 failed 时重复加款或覆盖已完成的订单。
+func refundYouyouByTask(ctx context.Context, taskID, serviceType, reason, logName string) error {
 	return RunInTransactionCtx(ctx, func(tx *sqlx.Tx) error {
-		if _, e := tx.Exec("UPDATE lc_study_user SET money = money + ? WHERE uid = ?",
-			row.FinalPrice.String(), row.UID); e != nil {
-			return e
+		var row struct {
+			ID         int64           `db:"id"`
+			UID        int64           `db:"uid"`
+			FinalPrice decimal.Decimal `db:"final_price"`
+			Refunded   int             `db:"refunded"`
+			Status     string          `db:"status"`
 		}
-		if _, e := tx.Exec("UPDATE lc_study_yy_order SET refunded = 1, status = 'failed' WHERE task_id = ? AND service_type = ?", taskID, serviceType); e != nil {
-			return e
+		err := tx.GetContext(ctx, &row, `SELECT id, uid, final_price, refunded, status FROM lc_study_yy_order
+			WHERE task_id = ? AND service_type = ? LIMIT 1 FOR UPDATE`, taskID, serviceType)
+		// PPT 上传生成大纲时还没有计费订单。
+		if err == sql.ErrNoRows {
+			return nil
 		}
-		var newBal float64
-		_ = tx.QueryRowContext(ctx, "SELECT COALESCE(money,0) FROM lc_study_user WHERE uid = ?", row.UID).Scan(&newBal)
-		nb, _ := decimal.NewFromString(strconv.FormatFloat(newBal, 'f', -1, 64))
-		_ = insertLog(logName+"失败退款", fmt.Sprintf("%s 失败退款 +%s 元,原因:%s", logName, row.FinalPrice.String(), reason),
-			row.FinalPrice, nb, row.UID)
-		return nil
+		if err != nil {
+			return err
+		}
+		if row.Refunded != 0 || youyouTerminal(row.Status) {
+			return nil
+		}
+		paid := row.FinalPrice.IsPositive()
+		claim, err := tx.ExecContext(ctx, "UPDATE lc_study_yy_order SET status = 'failed', refunded = ? WHERE id = ?", paid, row.ID)
+		if err != nil {
+			return err
+		}
+		if n, err := claim.RowsAffected(); err != nil || n != 1 {
+			return errors.New("优优失败订单更新失败")
+		}
+		if !paid {
+			return nil
+		}
+		result, err := tx.ExecContext(ctx, "UPDATE lc_study_user SET money = money + ? WHERE uid = ?", row.FinalPrice.String(), row.UID)
+		if err != nil {
+			return err
+		}
+		if n, err := result.RowsAffected(); err != nil || n != 1 {
+			return errors.New("优优退款账户更新失败")
+		}
+		content := fmt.Sprintf("%s 失败退款 +%s 元,原因:%.150s", logName, row.FinalPrice.String(), reason)
+		return youyouLedger(ctx, tx, row.UID, row.FinalPrice, logName+"失败退款", content)
 	})
 }

@@ -164,15 +164,7 @@ func youyouLiteratureGenerateHandler(w http.ResponseWriter, r *http.Request) {
 // ================================
 
 func youyouLiteratureStatusHandler(w http.ResponseWriter, r *http.Request) {
-	// completed 回写下载地址（download_url 优先、filepath 兜底）；failed 幂等退款。
-	youyouPollStatusAndSettle(w, r, youyouStatusOptions{
-		ServiceType:     youyouLiteratureServiceType,
-		UpstreamPath:    "/api/literature-review/status/",
-		DownloadURLKeys: []string{"download_url", "filepath"},
-		RefundOnFailed:  true,
-		RefundReason:    "文献综述生成失败",
-		RefundBillNote:  "优优文献综述",
-	})
+	youyouPollStatusAndSettle(w, r, youyouLiteratureServiceType)
 }
 
 // ================================

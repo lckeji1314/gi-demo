@@ -87,11 +87,11 @@
           type="primary"
           size="large"
           class="yy-submit"
-          :loading="submitting || polling"
+          :loading="submitting"
           @click="submit"
         >
           <template #icon><IconCheck /></template>
-          {{ (submitting || polling) ? '正在提交...' : '开始生成实习日志' }}
+          {{ submitting ? '正在提交...' : '开始生成实习日志' }}
         </a-button>
       </div>
     </section>
@@ -256,7 +256,7 @@ const pagedTasks = computed(() => {
   return tasks.value.slice(start, start + pageSize)
 })
 
-const { polling, start: startPoll } = usePollTask(async (taskId: string) => {
+const { start: startPoll } = usePollTask(async (taskId: string) => {
   const res = await getYouyouInternshipLogStatus(taskId)
   return res.data as { status: string, [k: string]: any }
 })
@@ -313,7 +313,6 @@ function poll(taskId: string) {
     taskId,
     (data: any) => {
       patchTask(taskId, { status: 'completed', progress: 100, message: data?.message })
-      fetchHistory()
     },
     (data: any) => {
       patchTask(taskId, { status: 'failed', progress: 100, message: data?.message })

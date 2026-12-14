@@ -52,7 +52,7 @@ export function generateYouyouInternshipLog(data: YouyouInternshipLogParams) {
 }
 
 export function getYouyouInternshipLogStatus(taskId: string) {
-  return http.get<YouyouInternshipLogStatus>(`/youyou/internship/log/status/${encodeURIComponent(taskId)}`)
+  return http.get<YouyouInternshipLogStatus>(`/youyou/internship/log/status/${encodeURIComponent(taskId)}`, undefined, { silent: true })
 }
 
 export function getYouyouInternshipLogHistory(params: { page?: number, pageSize?: number }, config?: AxiosRequestConfig) {

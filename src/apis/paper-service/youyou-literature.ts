@@ -85,8 +85,8 @@ export function generateYouyouLiterature(data: YouyouLiteratureGenerateParams) {
 }
 
 // 5. 查询任务状态（轮询）
-export function getYouyouLiteratureStatus(taskId: string) {
-  return http.get<YouyouLiteratureStatus>(`/youyou/literature/status/${encodeURIComponent(taskId)}`)
+export function getYouyouLiteratureStatus(taskId: string, silent = false) {
+  return http.get<YouyouLiteratureStatus>(`/youyou/literature/status/${encodeURIComponent(taskId)}`, undefined, { silent })
 }
 
 // 7. 历史列表（本地分页）

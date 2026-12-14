@@ -96,12 +96,12 @@ export function polishYouyouDocument(file: File, requirements: string, wordCount
 
 // 3a. 查询文档改写任务状态（轮询）
 export function getYouyouRewriteStatus(taskId: string) {
-  return http.get<YouyouRewriteStatus>(`/youyou/dedup/status/${encodeURIComponent(taskId)}`)
+  return http.get<YouyouRewriteStatus>(`/youyou/dedup/status/${encodeURIComponent(taskId)}`, undefined, { silent: true })
 }
 
 // 3b. 查询文档润色任务状态（轮询）
 export function getYouyouPolishStatus(taskId: string) {
-  return http.get<YouyouRewriteStatus>(`/youyou/polish/status/${encodeURIComponent(taskId)}`)
+  return http.get<YouyouRewriteStatus>(`/youyou/polish/status/${encodeURIComponent(taskId)}`, undefined, { silent: true })
 }
 
 // 4. 历史列表（本地分页，含文本/文档改写 + 文本/文档润色）

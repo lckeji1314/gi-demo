@@ -542,17 +542,6 @@ type youyouGraduationGenerateRequest struct {
 	TemplateConfig json.RawMessage `json:"template_config"`
 }
 
-func graduationLedger(ctx context.Context, tx *sqlx.Tx, uid int64, amount decimal.Decimal, title, content string) error {
-	var balance decimal.Decimal
-	if err := tx.GetContext(ctx, &balance, "SELECT COALESCE(money, 0) FROM lc_study_user WHERE uid = ?", uid); err != nil {
-		return err
-	}
-	_, err := tx.ExecContext(ctx, `INSERT INTO lc_study_logs
-		(title, content, operation_time, consume_amount, remaining_amount, uid) VALUES (?, ?, ?, ?, ?, ?)`,
-		title, content, time.Now().Format("2006-01-02 15:04:05"), amount.String(), balance.String(), uid)
-	return err
-}
-
 func graduationReserve(ctx context.Context, uid int64, req youyouGraduationGenerateRequest, cfg *YouyouPriceConfig) (*youyouGraduationDraft, bool, error) {
 	if _, err := uuid.Parse(req.DraftID); err != nil {
 		return nil, false, graduationError(404, "毕业设计草稿不存在")
@@ -633,7 +622,7 @@ func graduationReservePriced(ctx context.Context, uid int64, req youyouGraduatio
 			return err
 		}
 		if price.GreaterThan(decimal.Zero) {
-			if err := graduationLedger(ctx, tx, uid, price.Neg(), "优优毕业设计", "毕业设计提交，订单 "+draft.ID); err != nil {
+			if err := youyouLedger(ctx, tx, uid, price.Neg(), "优优毕业设计", "毕业设计提交，订单 "+draft.ID); err != nil {
 				return err
 			}
 		}
@@ -691,7 +680,7 @@ func graduationRefund(ctx context.Context, draft *youyouGraduationDraft, reason 
 			if err != nil || rows != 1 {
 				return fmt.Errorf("refund account unavailable")
 			}
-			if err := graduationLedger(ctx, tx, locked.UID, order.Price, "优优毕业设计失败退款", "订单 "+locked.ID+"："+reason); err != nil {
+			if err := youyouLedger(ctx, tx, locked.UID, order.Price, "优优毕业设计失败退款", "订单 "+locked.ID+"："+reason); err != nil {
 				return err
 			}
 		}

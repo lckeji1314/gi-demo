@@ -120,7 +120,7 @@
                 </a-tag>
                 <a-tag v-else-if="task.status === 'completed' && !isExpired(task)" color="green" size="small">已完成</a-tag>
                 <a-tag v-else-if="task.status === 'completed' && isExpired(task)" color="gray" size="small">下载链接已过期</a-tag>
-                <a-tag v-else-if="task.status === 'failed'" color="red" size="small">排版失败，已退款</a-tag>
+                <a-tag v-else-if="task.status === 'failed'" color="red" size="small">排版失败</a-tag>
 
                 <a-button
                   v-if="task.status === 'completed' && !isExpired(task)"
@@ -175,7 +175,7 @@ import {
   IconRefresh,
   IconUpload
 } from '@arco-design/web-vue/es/icon'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { getYouyouRuntimeConfig } from '@/apis/paper-service/youyou'
 import {
   deleteYouyouFormatTask,
@@ -186,6 +186,7 @@ import {
 } from '@/apis/paper-service/youyou-format'
 import { useDevice } from '@/hooks'
 import { formatYouyouTime as formatTime } from './common/format'
+import { usePollTask } from './common/usePollTask'
 import TemplatePickerDialog from './template/TemplatePickerDialog.vue'
 
 defineOptions({ name: 'FormatModule' })
@@ -280,50 +281,21 @@ async function submit() {
   }
 }
 
-// 每个任务最多轮询 60 次（约 10 分钟），每 10s 一次（镜像 vendor startTaskPolling）。
-const pollTimers = new Map<string, ReturnType<typeof setTimeout>>()
-
-function clearTimer(taskId: string) {
-  const t = pollTimers.get(taskId)
-  if (t) {
-    clearTimeout(t)
-    pollTimers.delete(taskId)
-  }
-}
+const { start: startPoll, stop: stopPolling } = usePollTask(
+  async (id) => (await getYouyouFormatStatus(id)).data,
+  { intervalMs: 10000, maxAttempts: 60 }
+)
 
 function startPolling(taskId: string) {
-  clearTimer(taskId)
-  let attempts = 0
-  const poll = async () => {
-    if (attempts++ > 60) {
-      clearTimer(taskId)
-      return
-    }
-    try {
-      const res: any = await getYouyouFormatStatus(taskId)
-      const data = res.data || {}
-      const row = history.value.find((x) => x.task_id === taskId)
-      if (row) {
-        row.status = data.status || row.status
-        if (data.progress !== undefined) (row as any).progress = Number(data.progress) || 0
-      }
-      if (data.status === 'completed') {
-        Message.success('排版完成')
-        clearTimer(taskId)
-        await fetchHistory()
-        return
-      }
-      if (data.status === 'failed') {
-        clearTimer(taskId)
-        await fetchHistory()
-        return
-      }
-    } catch {
-      /* 忽略单次轮询失败，继续重试 */
-    }
-    pollTimers.set(taskId, setTimeout(poll, 10000))
+  const update = (data: { status: string, progress?: number }) => {
+    const row = history.value.find((item) => item.task_id === taskId)
+    if (!row) return
+    row.status = data.status
+    if (data.progress !== undefined) (row as any).progress = Number(data.progress) || 0
+    if (data.status === 'completed') Message.success('排版完成')
+    if (data.status === 'completed' || data.status === 'failed') fetchHistory()
   }
-  poll()
+  startPoll(taskId, update, update, update)
 }
 
 // ============ 下载 ============
@@ -340,7 +312,7 @@ async function remove(taskId: string) {
   try {
     await deleteYouyouFormatTask(taskId)
     Message.success('删除成功')
-    clearTimer(taskId)
+    stopPolling(taskId)
     history.value = history.value.filter((x) => x.task_id !== taskId)
   } catch {
     /* 拦截器已提示 */
@@ -377,11 +349,6 @@ onMounted(async () => {
   fetchHistory()
 })
 
-onUnmounted(() => {
-  pollTimers.forEach((t) => clearTimeout(t))
-  pollTimers.clear()
-})
-
 // ============ 展示辅助 ============
 function templateNameOf(task: YouyouFormatHistoryRow) {
   return task.ext_json?.template_name || '通用标准模板'
@@ -392,7 +359,7 @@ function isExpired(task: YouyouFormatHistoryRow) {
 }
 
 function isProcessing(task: YouyouFormatHistoryRow) {
-  return task.status === 'processing' || task.status === 'pending'
+  return ['processing', 'pending', 'queued'].includes(task.status)
 }
 
 function progressOf(task: YouyouFormatHistoryRow) {

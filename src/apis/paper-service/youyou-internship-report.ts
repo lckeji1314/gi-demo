@@ -50,7 +50,7 @@ export function generateYouyouInternshipReport(data: YouyouInternshipReportParam
 }
 
 export function getYouyouInternshipReportStatus(taskId: string) {
-  return http.get<YouyouInternshipReportStatus>(`/youyou/internship/report/status/${encodeURIComponent(taskId)}`)
+  return http.get<YouyouInternshipReportStatus>(`/youyou/internship/report/status/${encodeURIComponent(taskId)}`, undefined, { silent: true })
 }
 
 export function getYouyouInternshipReportHistory(params: { page?: number, pageSize?: number }, config?: AxiosRequestConfig) {

@@ -49,7 +49,7 @@ export function submitYouyouFormat(file: File, templateId?: number | string, tem
 
 // 3. 查询任务状态（轮询）
 export function getYouyouFormatStatus(taskId: string) {
-  return http.get<YouyouFormatStatus>(`/youyou/format/status/${encodeURIComponent(taskId)}`)
+  return http.get<YouyouFormatStatus>(`/youyou/format/status/${encodeURIComponent(taskId)}`, undefined, { silent: true })
 }
 
 // 4. 历史列表（本地分页）

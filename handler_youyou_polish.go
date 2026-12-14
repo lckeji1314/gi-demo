@@ -224,13 +224,7 @@ func youyouPolishDocumentHandler(w http.ResponseWriter, r *http.Request) {
 // ================================
 
 func youyouPolishStatusHandler(w http.ResponseWriter, r *http.Request) {
-	// 仅对文档润色异步订单回写（文本润色落单即 completed）。润色无失败退款，failed 不动账。
-	youyouPollStatusAndSettle(w, r, youyouStatusOptions{
-		ServiceType:     youyouPolishDocumentServiceType,
-		UpstreamPath:    "/api/polish/status/",
-		DownloadURLKeys: []string{"filepath"},
-		RefundOnFailed:  false,
-	})
+	youyouPollStatusAndSettle(w, r, youyouPolishDocumentServiceType)
 }
 
 // ================================

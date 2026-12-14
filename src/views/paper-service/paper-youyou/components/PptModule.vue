@@ -532,16 +532,46 @@ function deleteOutlineItem(index: number) {
 
 // ============ Step 3：生成 + 轮询 + 下载 ============
 interface CurrentTask { taskId: string, title: string, status: string, message?: string }
+const history = ref<YouyouPptHistoryRow[]>([])
+const historyTotal = ref(0)
+const historyPage = ref(1)
+const historyPageSize = 10
+const historyLoading = ref(false)
+
+let historyRequest = 0
+
 const currentTask = ref<CurrentTask | null>(null)
 const progress = ref(50)
 
-const { start: startPoll } = usePollTask(async (id: string) => {
-  const res = await getYouyouPptStatus(id)
-  const data = res.data as any
-  progress.value = Number(data?.progress) || progress.value
-  if (currentTask.value) currentTask.value.message = data?.message
-  return data as { status: string, [k: string]: any }
-})
+const { start: startPoll } = usePollTask(async (id) => (await getYouyouPptStatus(id)).data)
+
+function pollPresentation(id: string) {
+  const finish = (status: 'completed' | 'failed', message?: string) => {
+    const row = history.value.find((item) => item.task_id === id)
+    if (row) row.status = status
+    if (currentTask.value?.taskId === id) {
+      currentTask.value.status = status
+      if (status === 'completed') {
+        step.value = 'completed'
+        Message.success('PPT 生成完成')
+      } else {
+        Message.error(message || 'PPT 生成失败')
+        step.value = 'outline'
+      }
+    }
+    fetchHistory()
+  }
+  startPoll(
+    id,
+    () => finish('completed'),
+    (data) => finish('failed', data.message),
+    (data) => {
+      if (currentTask.value?.taskId !== id) return
+      progress.value = Number(data.progress) || progress.value
+      currentTask.value.message = data.message
+    }
+  )
+}
 
 async function submitGenerate() {
   generating.value = true
@@ -560,21 +590,7 @@ async function submitGenerate() {
     step.value = 'generating'
     Message.success('已提交，正在生成PPT')
     fetchHistory()
-    startPoll(
-      taskId.value,
-      () => {
-        if (currentTask.value) currentTask.value.status = 'completed'
-        step.value = 'completed'
-        Message.success('PPT 生成完成')
-        fetchHistory()
-      },
-      (data: any) => {
-        if (currentTask.value) currentTask.value.status = 'failed'
-        Message.error(data?.message || 'PPT 生成失败，已自动退款')
-        step.value = 'outline'
-        fetchHistory()
-      }
-    )
+    pollPresentation(taskId.value)
   } catch {
     /* 拦截器已提示 */
   } finally {
@@ -610,22 +626,21 @@ function resetFlow() {
 }
 
 // ============ 历史 ============
-const history = ref<YouyouPptHistoryRow[]>([])
-const historyTotal = ref(0)
-const historyPage = ref(1)
-const historyPageSize = 10
-const historyLoading = ref(false)
-
 async function fetchHistory() {
+  const request = ++historyRequest
   historyLoading.value = true
   try {
     const res = await getYouyouPptHistory({ page: historyPage.value, pageSize: historyPageSize })
+    if (request !== historyRequest) return
     history.value = res.data?.records || []
     historyTotal.value = res.data?.total || 0
+    for (const row of history.value) {
+      if (!['completed', 'failed'].includes(row.status)) pollPresentation(row.task_id)
+    }
   } catch {
     /* 拦截器已提示 */
   } finally {
-    historyLoading.value = false
+    if (request === historyRequest) historyLoading.value = false
   }
 }
 function onHistoryPage(page: number) {

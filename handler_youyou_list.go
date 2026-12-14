@@ -10,61 +10,27 @@ import (
 	"github.com/tidwall/gjson"
 )
 
-// youyouStatusPathByService 各 service_type 对应的上游状态查询端点（论文管理列表覆盖的三类）。
-var youyouStatusPathByService = map[string]string{
-	"paper":            "/api/paper/status/",
-	"rewrite_document": "/api/rewrite/status/",
-	"polish_document":  "/api/polish/status/",
-}
-
-// syncYouyouPaperStatuses 对列表中未完成（pending/processing/queued）的订单，
-// 逐个查一次上游状态并写回本地 lc_study_yy_order（对齐源台 get_task_status 每次都 UPDATE 的行为）。
-// 这样无论用户停在哪个页面、轮询多久，本地状态都会随列表刷新被同步，不依赖下单页的前端轮询。
-// 单次最多同步 maxSync 个，避免上游慢时拖垮列表接口。
+// 仅补查当前页未完成的订单。后台任务独立运行，列表不再是唯一的恢复途径。
 func syncYouyouPaperStatuses(ctx context.Context, rows []youyouListRow) {
-	const maxSync = 20
-	synced := 0
+	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	defer cancel()
+	checked := 0
 	for i := range rows {
-		if synced >= maxSync {
-			break
+		if checked >= 20 || ctx.Err() != nil {
+			return
 		}
-		st := strings.ToLower(strings.TrimSpace(rows[i].Status))
-		if st == "completed" || st == "failed" {
+		row := &rows[i]
+		if youyouTerminal(row.Status) || row.TaskID == "" {
 			continue
 		}
-		taskID := strings.TrimSpace(rows[i].TaskID)
-		if taskID == "" {
+		checked++
+		status, err := syncYouyouTask(ctx, row.ServiceType, row.TaskID)
+		if err != nil || !youyouTerminal(status.State) {
 			continue
 		}
-		base, ok := youyouStatusPathByService[rows[i].ServiceType]
-		if !ok {
-			continue
-		}
-		synced++
-		resp, code, err := doYouyouRequest(ctx, http.MethodGet, base+taskID, nil, false)
-		if err != nil || code < http.StatusOK || code >= http.StatusMultipleChoices {
-			continue
-		}
-		body := string(resp)
-		upStatus := strings.TrimSpace(gjson.Get(body, "status").String())
-		if upStatus == "" || upStatus == st {
-			continue
-		}
-		// 写回本地：状态 + 主文件下载路径（completed 时）。service_type 限定避免跨模块串改。
-		filepath := strings.TrimSpace(gjson.Get(body, "filepath").String())
-		if filepath != "" {
-			_, _ = db.ExecContext(ctx,
-				"UPDATE lc_study_yy_order SET status = ?, download_url = ? WHERE task_id = ? AND service_type = ?",
-				upStatus, filepath, taskID, rows[i].ServiceType)
-		} else {
-			_, _ = db.ExecContext(ctx,
-				"UPDATE lc_study_yy_order SET status = ? WHERE task_id = ? AND service_type = ?",
-				upStatus, taskID, rows[i].ServiceType)
-		}
-		// 同步内存行，使本次返回即为最新状态。
-		rows[i].Status = upStatus
-		if filepath != "" {
-			rows[i].DownloadURL = &filepath
+		row.Status = status.State
+		if status.DownloadURL != "" {
+			row.DownloadURL = &status.DownloadURL
 		}
 	}
 }

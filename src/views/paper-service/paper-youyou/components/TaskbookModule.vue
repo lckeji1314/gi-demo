@@ -164,7 +164,7 @@
                   下载链接已过期
                 </a-tag>
                 <a-tag v-else-if="task.status === 'failed'" color="red" size="small">
-                  失败（已退款）
+                  生成失败
                 </a-tag>
 
                 <a-button
@@ -250,7 +250,7 @@ import {
   IconRefresh,
   IconUpload
 } from '@arco-design/web-vue/es/icon'
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { getYouyouRuntimeConfig } from '@/apis/paper-service/youyou'
 import {
   deleteYouyouTaskbook,
@@ -262,6 +262,7 @@ import {
 } from '@/apis/paper-service/youyou-taskbook'
 import { useDevice } from '@/hooks'
 import { formatYouyouTime as formatTime } from './common/format'
+import { usePollTask } from './common/usePollTask'
 
 defineOptions({ name: 'TaskbookModule' })
 
@@ -299,7 +300,6 @@ const tasks = ref<TaskRow[]>([])
 const currentPage = ref(1)
 const pageSize = 10
 const submitting = ref(false)
-const pollTimers: Record<string, ReturnType<typeof setInterval>> = {}
 
 const paginatedTasks = computed(() => {
   const start = (currentPage.value - 1) * pageSize
@@ -342,40 +342,23 @@ async function fetchHistory() {
   }
 }
 
+const { start: startPoll, stop: stopPolling } = usePollTask(
+  async (id) => (await getYouyouTaskbookStatus(id)).data,
+  { intervalMs: 8000 }
+)
+
 function startPolling(taskId: string) {
-  if (pollTimers[taskId]) return
-
-  const tick = async () => {
-    try {
-      const res = await getYouyouTaskbookStatus(taskId)
-      const data = res.data as { status?: string, progress?: number, message?: string }
-      const idx = tasks.value.findIndex((t) => t.task_id === taskId)
-      if (idx === -1) return
-      const oldStatus = tasks.value[idx].status
-      if (data.progress !== undefined) tasks.value[idx].progress = data.progress
-      if (data.status) tasks.value[idx].status = data.status
-      if (data.message) tasks.value[idx].message = data.message
-
-      if (data.status === 'completed' || data.status === 'failed') {
-        stopPolling(taskId)
-        if (data.status === 'completed' && oldStatus !== 'completed') {
-          Message.success(`任务书【${tasks.value[idx].title}】生成完成！`)
-        }
-      }
-    } catch {
-      /* 网络抖动忽略，继续轮询 */
+  const update = (data: { status: string, progress?: number, message?: string }) => {
+    const task = tasks.value.find((item) => item.task_id === taskId)
+    if (!task) return
+    if (data.status === 'completed' && task.status !== 'completed') {
+      Message.success(`任务书【${task.title}】生成完成！`)
     }
+    task.status = data.status
+    if (data.progress !== undefined) task.progress = data.progress
+    if (data.message) task.message = data.message
   }
-
-  tick()
-  pollTimers[taskId] = setInterval(tick, 8000)
-}
-
-function stopPolling(taskId: string) {
-  if (pollTimers[taskId]) {
-    clearInterval(pollTimers[taskId])
-    delete pollTimers[taskId]
-  }
+  startPoll(taskId, update, update, update)
 }
 
 // ============ 提交 ============
@@ -430,6 +413,7 @@ async function download(taskId: string) {
 async function remove(taskId: string) {
   try {
     await deleteYouyouTaskbook(taskId)
+    stopPolling(taskId)
     tasks.value = tasks.value.filter((t) => t.task_id !== taskId)
     Message.success('删除成功')
   } catch {
@@ -458,10 +442,6 @@ onMounted(async () => {
     /* 拦截器已提示 */
   }
   fetchHistory()
-})
-
-onUnmounted(() => {
-  Object.keys(pollTimers).forEach(stopPolling)
 })
 </script>
 

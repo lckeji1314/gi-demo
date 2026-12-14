@@ -124,26 +124,16 @@ func youyouPaperProposalGenerateHandler(w http.ResponseWriter, r *http.Request) 
 		func(c *YouyouPriceConfig) decimal.Decimal { return c.Proposal })
 }
 
-// youyouPaperDocStatusProxy 透传上游 taskbook-status / proposal-status（前端轮询用）。
-func youyouPaperDocStatusProxy(w http.ResponseWriter, r *http.Request, statusSeg string) {
-	taskID, _, ok := youyouPaperMgmtOwnedTaskID(w, r)
-	if !ok {
-		return
-	}
-	resp, code, err := doYouyouRequest(r.Context(), http.MethodGet, "/api/paper-management/"+taskID+"/"+statusSeg, nil, false)
-	if err != nil {
-		sendError(w, upstreamErrorMessage(err, "请求上游API失败，请稍后重试"), 500)
-		return
-	}
-	processYouyouJSONResponse(w, resp, code, "查询状态失败")
-}
-
 // youyouPaperTaskbookStatusHandler GET /youyou/paper-management/{taskId}/taskbook-status
 func youyouPaperTaskbookStatusHandler(w http.ResponseWriter, r *http.Request) {
-	youyouPaperDocStatusProxy(w, r, "taskbook-status")
+	if _, _, ok := youyouPaperMgmtOwnedTaskID(w, r); ok {
+		youyouPollStatusAndSettle(w, r, "paper_taskbook")
+	}
 }
 
 // youyouPaperProposalStatusHandler GET /youyou/paper-management/{taskId}/proposal-status
 func youyouPaperProposalStatusHandler(w http.ResponseWriter, r *http.Request) {
-	youyouPaperDocStatusProxy(w, r, "proposal-status")
+	if _, _, ok := youyouPaperMgmtOwnedTaskID(w, r); ok {
+		youyouPollStatusAndSettle(w, r, "paper_proposal")
+	}
 }

@@ -86,7 +86,7 @@ export function generateYouyouPaper(data: YouyouPaperGenerateParams) {
 
 // 4. 查询任务状态（轮询）
 export function getYouyouPaperStatus(taskId: string) {
-  return http.get<YouyouPaperStatus>(`/youyou/paper/status/${encodeURIComponent(taskId)}`)
+  return http.get<YouyouPaperStatus>(`/youyou/paper/status/${encodeURIComponent(taskId)}`, undefined, { silent: true })
 }
 
 // 6. 解析开题报告文件（同步上传）。返回 title/word_count/subject_type/sub_category/outline/references。

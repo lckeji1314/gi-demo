@@ -197,7 +197,7 @@
           <h3 class="yy-section-title">处理任务</h3>
         </div>
         <div class="yy-tasks">
-          <div v-for="task in tasks" :key="task.taskId" class="yy-task">
+          <div v-for="task in tasks" :key="`${task.mode}:${task.taskId}`" class="yy-task">
             <div class="yy-task-head">
               <span class="yy-task-name">{{ task.title }}</span>
               <a-tag :color="statusColor(taskStatusKey(task))" size="small">{{ statusText(taskStatusKey(task)) }}</a-tag>
@@ -467,6 +467,14 @@ interface RewriteTask {
   progress: number
   message: string
 }
+const history = ref<YouyouRewriteHistoryRow[]>([])
+const historyTotal = ref(0)
+const historyPage = ref(1)
+const historyPageSize = 10
+const historyLoading = ref(false)
+
+let historyRequest = 0
+
 const tasks = ref<RewriteTask[]>([])
 
 const { start: startRewritePoll } = usePollTask(async (taskId: string) => {
@@ -515,7 +523,9 @@ async function submitDoc() {
     Message.warning('请选择要处理的文档')
     return
   }
-  const isPolish = form.mode === 'polish'
+  const { mode, platform } = form
+  const file = docFile.value
+  const isPolish = mode === 'polish'
   if (isPolish && polishRequirements.value.trim().length < 2) {
     Message.warning('请输入修改要求')
     return
@@ -524,30 +534,30 @@ async function submitDoc() {
   try {
     let taskId = ''
     if (isPolish) {
-      const res = await polishYouyouDocument(docFile.value, polishRequirements.value.trim(), docWordCount.value)
+      const res = await polishYouyouDocument(file, polishRequirements.value.trim(), docWordCount.value)
       taskId = res.data?.task_id || ''
     } else {
-      const res = await rewriteYouyouDocument(docFile.value, form.mode, form.platform, docWordCount.value, form.language)
+      const res = await rewriteYouyouDocument(file, mode, platform, docWordCount.value, form.language)
       taskId = res.data?.task_id || ''
     }
     if (!taskId) {
       Message.error('未获取到任务ID')
       return
     }
-    const task: RewriteTask = {
+    const task = reactive<RewriteTask>({
       taskId,
-      title: docFile.value.name,
-      mode: form.mode,
-      platform: form.mode === 'aigc' || form.mode === 'both' ? form.platform : undefined,
+      title: file.name,
+      mode,
+      platform: mode === 'aigc' || mode === 'both' ? platform : undefined,
       status: 'processing',
       progress: 0,
       message: isPolish ? '正在润色中...' : '正在改写中...'
-    }
+    })
     tasks.value.unshift(task)
     Message.success('任务已提交')
     clearDocFile()
+    startTaskPoll(taskId, isPolish, task)
     fetchHistory()
-    startTaskPoll(task)
   } catch {
     /* 拦截器已提示 */
   } finally {
@@ -555,26 +565,28 @@ async function submitDoc() {
   }
 }
 
-function startTaskPoll(task: RewriteTask) {
-  const poll = task.mode === 'polish' ? startPolishPoll : startRewritePoll
-  poll(
-    task.taskId,
-    (data: any) => {
-      task.status = 'completed'
+function startTaskPoll(taskId: string, isPolish: boolean, task?: RewriteTask) {
+  const poll = isPolish ? startPolishPoll : startRewritePoll
+  const finish = (status: 'completed' | 'failed', message: string) => {
+    if (task) {
+      task.status = status
       task.progress = 100
-      task.message = task.mode === 'polish' ? '润色完成' : '改写完成'
-      if (data?.message) task.message = data.message
-      fetchHistory()
-    },
-    (data: any) => {
-      task.status = 'failed'
-      task.message = data?.message || '任务失败'
-      fetchHistory()
-    },
-    (data: any) => {
-      if (data?.status) task.status = data.status
-      if (data?.progress !== undefined) task.progress = Number(data.progress) || 0
-      if (data?.message) task.message = data.message
+      task.message = message
+    }
+    const service = isPolish ? 'polish_document' : 'rewrite_document'
+    const row = history.value.find((r) => r.service_type === service && r.task_id === taskId)
+    if (row) row.status = status
+    fetchHistory()
+  }
+  poll(
+    taskId,
+    (data) => finish('completed', data.message || (isPolish ? '润色完成' : '改写完成')),
+    (data) => finish('failed', data.message || '任务失败'),
+    (data) => {
+      if (!task) return
+      task.status = data.status
+      if (data.progress !== undefined) task.progress = Number(data.progress) || 0
+      if (data.message) task.message = data.message
     }
   )
 }
@@ -585,22 +597,23 @@ function downloadTask(task: RewriteTask) {
 }
 
 // ============ 历史 ============
-const history = ref<YouyouRewriteHistoryRow[]>([])
-const historyTotal = ref(0)
-const historyPage = ref(1)
-const historyPageSize = 10
-const historyLoading = ref(false)
-
 async function fetchHistory() {
+  const request = ++historyRequest
   historyLoading.value = true
   try {
     const res = await getYouyouRewriteHistory({ page: historyPage.value, pageSize: historyPageSize })
+    if (request !== historyRequest) return
     history.value = res.data?.records || []
     historyTotal.value = res.data?.total || 0
+    for (const row of history.value) {
+      if (isDocumentService(row.service_type) && !['completed', 'failed'].includes(row.status)) {
+        startTaskPoll(row.task_id, row.service_type === 'polish_document')
+      }
+    }
   } catch {
     /* 拦截器已提示 */
   } finally {
-    historyLoading.value = false
+    if (request === historyRequest) historyLoading.value = false
   }
 }
 
@@ -635,10 +648,10 @@ function taskStatusKey(task: RewriteTask) {
   return task.status === 'completed' ? 'completed' : (task.status === 'failed' ? 'failed' : 'processing')
 }
 function statusText(s: string) {
-  return ({ pending: '排队中', processing: '处理中', completed: '已完成', failed: '失败' } as Record<string, string>)[s] || s
+  return ({ pending: '排队中', queued: '排队中', processing: '处理中', completed: '已完成', failed: '失败' } as Record<string, string>)[s] || s
 }
 function statusColor(s: string) {
-  return ({ pending: 'gray', processing: 'orange', completed: 'green', failed: 'red' } as Record<string, string>)[s] || 'gray'
+  return ({ pending: 'gray', queued: 'gray', processing: 'orange', completed: 'green', failed: 'red' } as Record<string, string>)[s] || 'gray'
 }
 
 // ============ DOCX 字数解析（与源台一致：中文字符 + 英文/数字词）============
@@ -652,7 +665,7 @@ async function countDocxWords(file: File): Promise<number> {
   // <w:t> 与 <m:t> 一并取，保留文档顺序。
   const texts = [...xml.matchAll(/<(?:w|m):t[^>]*>([^<]*)<\/(?:w|m):t>/g)].map((m) => m[1]).join('')
   // 中文字符范围与源台一致：U+4E00-9FFF 汉字 + U+3000-303F CJK 标点 + U+FF00-FFEF 全角符号。
-  const cjk = /[一-鿿　-〿＀-￯]/g
+  const cjk = /[\u4E00-\u9FFF\u3000-\u303F\uFF00-\uFFEF]/g
   const chinese = texts.match(cjk)?.length || 0
   // 去掉中文后，剩余按英文/数字词计数（与源台 [a-zA-Z0-9]+ 一致）。
   const words = texts.replace(cjk, ' ').match(/[a-z0-9]+/gi)?.length || 0

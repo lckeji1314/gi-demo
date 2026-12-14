@@ -141,42 +141,15 @@ func youyouProposalByFileHandler(w http.ResponseWriter, r *http.Request) {
 // ================================
 
 func youyouProposalStatusHandler(w http.ResponseWriter, r *http.Request) {
-	uid := mustGetUID(r)
-	ctx := r.Context()
-
-	taskID := strings.TrimSpace(chi.URLParam(r, "taskId"))
+	taskID := chiURLParamTrim(r, "taskId")
 	if taskID == "" {
 		sendError(w, "缺少任务ID", 400)
 		return
 	}
-	if !youyouProposalOwns(w, ctx, uid, taskID) {
+	if !youyouProposalOwns(w, r.Context(), mustGetUID(r), taskID) {
 		return
 	}
-
-	resp, status, err := doYouyouRequest(ctx, http.MethodGet, "/api/proposal/status/"+taskID, nil, false)
-	if err != nil {
-		sendError(w, upstreamErrorMessage(err, "请求上游API失败，请稍后重试"), 500)
-		return
-	}
-	if status < http.StatusOK || status >= http.StatusMultipleChoices {
-		sendError(w, upstreamMessageFromRaw(string(resp), "查询任务状态失败"), upstreamFailureWebCode(int64(status)))
-		return
-	}
-
-	bodyStr := string(resp)
-	taskStatus := strings.TrimSpace(gjson.Get(bodyStr, "status").String())
-	if taskStatus == "completed" {
-		filename := strings.TrimSpace(gjson.Get(bodyStr, "filename").String())
-		_, _ = db.ExecContext(ctx,
-			"UPDATE lc_study_yy_order SET status = 'completed', download_url = ? WHERE task_id = ? AND service_type = ?",
-			filename, taskID, youyouProposalServiceType)
-	}
-
-	var data interface{}
-	if gjson.Valid(bodyStr) {
-		data = gjson.Parse(bodyStr).Value()
-	}
-	sendSuccess(w, data, "成功")
+	youyouPollStatusAndSettle(w, r, youyouProposalServiceType)
 }
 
 // ================================

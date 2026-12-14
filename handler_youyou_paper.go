@@ -198,37 +198,7 @@ func youyouPaperGenerateHandler(w http.ResponseWriter, r *http.Request) {
 // ================================
 
 func youyouPaperStatusHandler(w http.ResponseWriter, r *http.Request) {
-	taskID := strings.TrimSpace(chi.URLParam(r, "taskId"))
-	if taskID == "" {
-		sendError(w, "缺少任务ID", 400)
-		return
-	}
-
-	resp, status, err := doYouyouRequest(r.Context(), http.MethodGet, "/api/paper/status/"+taskID, nil, false)
-	if err != nil {
-		sendUpstreamError(w, err, "请求上游API失败，请稍后重试", 500)
-		return
-	}
-	if status < http.StatusOK || status >= http.StatusMultipleChoices {
-		sendPaperUpstreamResponseError(w, string(resp), "查询任务状态失败", upstreamFailureWebCode(int64(status)))
-		return
-	}
-
-	bodyStr := string(resp)
-	taskStatus := strings.TrimSpace(gjson.Get(bodyStr, "status").String())
-	if taskStatus == "completed" {
-		// 同步状态 + 主文件路径到本地订单（论文无失败退款，failed 不动账）。
-		filepath := strings.TrimSpace(gjson.Get(bodyStr, "filepath").String())
-		_, _ = db.ExecContext(r.Context(),
-			"UPDATE lc_study_yy_order SET status = 'completed', download_url = ? WHERE task_id = ? AND service_type = ?",
-			filepath, taskID, youyouPaperServiceType)
-	}
-
-	var data interface{}
-	if gjson.Valid(bodyStr) {
-		data = gjson.Parse(bodyStr).Value()
-	}
-	sendSuccess(w, data, upstreamMessageFromRaw(string(resp), "成功"))
+	youyouPollStatusAndSettle(w, r, youyouPaperServiceType)
 }
 
 // ================================

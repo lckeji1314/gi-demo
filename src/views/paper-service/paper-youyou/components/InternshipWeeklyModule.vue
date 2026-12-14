@@ -89,11 +89,11 @@
           type="primary"
           size="large"
           class="yy-submit"
-          :loading="submitting || polling"
+          :loading="submitting"
           @click="submit"
         >
           <template #icon><IconCheck /></template>
-          {{ submitting || polling ? '正在提交...' : '开始生成实习周志' }}
+          {{ submitting ? '正在提交...' : '开始生成实习周志' }}
         </a-button>
       </div>
     </section>
@@ -214,7 +214,7 @@ const estimatedPrice = computed(() => {
 
 // ============ 提交 + 轮询 ============
 const submitting = ref(false)
-const { polling, start: startPoll } = usePollTask(async (taskId: string) => {
+const { start: startPoll } = usePollTask(async (taskId: string) => {
   const res = await getYouyouWeeklyStatus(taskId)
   return res.data as { status: string, [k: string]: any }
 })
@@ -303,15 +303,18 @@ const historyPage = ref(1)
 const historyPageSize = 10
 const historyLoading = ref(false)
 
+let historyRequest = 0
 async function fetchHistory() {
+  const request = ++historyRequest
   historyLoading.value = true
   try {
     const res = await getYouyouWeeklyHistory({ page: historyPage.value, pageSize: historyPageSize })
+    if (request !== historyRequest) return
     history.value = res.data?.records || []
     historyTotal.value = res.data?.total || 0
     // 对未完成任务启动轮询，使进度条平滑递增（含刷新/重进页面的场景）。
     history.value.forEach((task) => {
-      if (task.status === 'processing' || task.status === 'pending') {
+      if (['processing', 'pending', 'queued'].includes(task.status)) {
         startPoll(
           task.task_id,
           () => fetchHistory(),
@@ -323,7 +326,7 @@ async function fetchHistory() {
   } catch {
     /* 拦截器已提示 */
   } finally {
-    historyLoading.value = false
+    if (request === historyRequest) historyLoading.value = false
   }
 }
 

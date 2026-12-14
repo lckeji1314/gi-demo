@@ -315,50 +315,7 @@ func youyouPptGenerateHandler(w http.ResponseWriter, r *http.Request) {
 // ================================
 
 func youyouPptStatusHandler(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	taskID := strings.TrimSpace(chi.URLParam(r, "taskId"))
-	if taskID == "" {
-		sendError(w, "缺少任务ID", 400)
-		return
-	}
-
-	resp, status, err := doYouyouRequest(ctx, http.MethodGet, "/api/ppt/status/"+taskID, nil, false)
-	if err != nil {
-		sendError(w, upstreamErrorMessage(err, "请求上游API失败，请稍后重试"), 500)
-		return
-	}
-	if status < http.StatusOK || status >= http.StatusMultipleChoices {
-		sendError(w, upstreamMessageFromRaw(string(resp), "查询任务状态失败"), upstreamFailureWebCode(int64(status)))
-		return
-	}
-
-	bodyStr := string(resp)
-	taskStatus := strings.TrimSpace(gjson.Get(bodyStr, "status").String())
-	switch taskStatus {
-	case "completed":
-		// 同步状态 + 下载地址到本地订单（service_type 域内）。
-		downloadURL := strings.TrimSpace(gjson.Get(bodyStr, "download_url").String())
-		if downloadURL == "" {
-			downloadURL = strings.TrimSpace(gjson.Get(bodyStr, "filepath").String())
-		}
-		_, _ = db.ExecContext(ctx,
-			"UPDATE lc_study_yy_order SET status = 'completed', download_url = ? WHERE task_id = ? AND service_type = ?",
-			downloadURL, taskID, youyouPptServiceType)
-	case "failed":
-		// 失败：已扣费(已落单)则退款（refundYouyouByTask 幂等 + service_type 域内 + final_price>0 才退）。
-		// 注：上传步骤未落单，仅大纲阶段失败时无订单行，refundYouyouByTask 找不到行直接返回 nil，安全。
-		reason := strings.TrimSpace(gjson.Get(bodyStr, "message").String())
-		if reason == "" {
-			reason = "PPT生成失败"
-		}
-		_ = refundYouyouByTask(ctx, taskID, youyouPptServiceType, reason, "优优答辩PPT")
-	}
-
-	var data interface{}
-	if gjson.Valid(bodyStr) {
-		data = gjson.Parse(bodyStr).Value()
-	}
-	sendSuccess(w, data, "成功")
+	youyouPollStatusAndSettle(w, r, youyouPptServiceType)
 }
 
 // ================================

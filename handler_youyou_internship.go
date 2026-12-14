@@ -133,41 +133,6 @@ func youyouInternshipGenerate(w http.ResponseWriter, r *http.Request, serviceTyp
 	sendSuccess(w, map[string]interface{}{"task_id": taskID}, "已提交生成任务")
 }
 
-// youyouInternshipStatus 三个子类型共用的状态轮询：completed 时回写本地订单(filename 入 download_url)。
-func youyouInternshipStatus(w http.ResponseWriter, r *http.Request, serviceType, upstreamPrefix string) {
-	taskID := strings.TrimSpace(chi.URLParam(r, "taskId"))
-	if taskID == "" {
-		sendError(w, "缺少任务ID", 400)
-		return
-	}
-
-	resp, status, err := doYouyouRequest(r.Context(), http.MethodGet, upstreamPrefix+"/status/"+taskID, nil, false)
-	if err != nil {
-		sendError(w, upstreamErrorMessage(err, "请求上游API失败，请稍后重试"), 500)
-		return
-	}
-	if status < http.StatusOK || status >= http.StatusMultipleChoices {
-		sendError(w, upstreamMessageFromRaw(string(resp), "查询任务状态失败"), upstreamFailureWebCode(int64(status)))
-		return
-	}
-
-	bodyStr := string(resp)
-	taskStatus := strings.TrimSpace(gjson.Get(bodyStr, "status").String())
-	if taskStatus == "completed" {
-		// 实习系列无失败退款，failed 不动账；completed 同步状态 + 文件名到本地订单。
-		filename := strings.TrimSpace(gjson.Get(bodyStr, "filename").String())
-		_, _ = db.ExecContext(r.Context(),
-			"UPDATE lc_study_yy_order SET status = 'completed', download_url = ? WHERE task_id = ? AND service_type = ?",
-			filename, taskID, serviceType)
-	}
-
-	var data interface{}
-	if gjson.Valid(bodyStr) {
-		data = gjson.Parse(bodyStr).Value()
-	}
-	sendSuccess(w, data, "成功")
-}
-
 // youyouInternshipDownload 三个子类型共用的二进制下载代理：校验归属 + 校验 PK 头。
 func youyouInternshipDownload(w http.ResponseWriter, r *http.Request, serviceType, upstreamPrefix, defaultName string) {
 	uid := mustGetUID(r)
@@ -331,7 +296,7 @@ func youyouInternshipLogGenerateHandler(w http.ResponseWriter, r *http.Request) 
 }
 
 func youyouInternshipLogStatusHandler(w http.ResponseWriter, r *http.Request) {
-	youyouInternshipStatus(w, r, youyouInternshipLogServiceType, "/api/internship/log")
+	youyouPollStatusAndSettle(w, r, youyouInternshipLogServiceType)
 }
 
 func youyouInternshipLogDownloadHandler(w http.ResponseWriter, r *http.Request) {
@@ -386,7 +351,7 @@ func youyouInternshipWeeklyGenerateHandler(w http.ResponseWriter, r *http.Reques
 }
 
 func youyouInternshipWeeklyStatusHandler(w http.ResponseWriter, r *http.Request) {
-	youyouInternshipStatus(w, r, youyouInternshipWeeklyServiceType, "/api/internship/weekly")
+	youyouPollStatusAndSettle(w, r, youyouInternshipWeeklyServiceType)
 }
 
 func youyouInternshipWeeklyDownloadHandler(w http.ResponseWriter, r *http.Request) {
@@ -442,7 +407,7 @@ func youyouInternshipReportGenerateHandler(w http.ResponseWriter, r *http.Reques
 }
 
 func youyouInternshipReportStatusHandler(w http.ResponseWriter, r *http.Request) {
-	youyouInternshipStatus(w, r, youyouInternshipReportServiceType, "/api/internship/report")
+	youyouPollStatusAndSettle(w, r, youyouInternshipReportServiceType)
 }
 
 func youyouInternshipReportDownloadHandler(w http.ResponseWriter, r *http.Request) {

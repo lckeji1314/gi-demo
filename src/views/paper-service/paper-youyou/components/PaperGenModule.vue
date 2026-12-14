@@ -816,21 +816,21 @@ async function submit() {
     Message.success('任务已提交')
     tasks.value.unshift({
       task_id: taskId,
-      title: form.title,
+      title: payload.title,
       status: 'pending',
       progress: 0,
-      with_taskbook: form.generate_task_book ? 1 : 0,
-      with_proposal: form.generate_proposal ? 1 : 0
+      with_taskbook: payload.generate_task_book ? 1 : 0,
+      with_proposal: payload.generate_proposal ? 1 : 0
     })
     startPoll(
       taskId,
       (data) => {
         setTaskField(taskId, { status: 'completed', progress: 100 })
-        Message.success(`论文【${data.title || form.title}】生成完成！`)
+        Message.success(`论文【${data.title || payload.title}】生成完成！`)
       },
       (data) => {
         setTaskField(taskId, { status: 'failed', progress: 100, error_msg: data?.message })
-        Message.error('论文生成失败')
+        Message.error(`论文【${payload.title}】生成失败`)
       },
       (data) => {
         setTaskField(taskId, {
@@ -873,10 +873,10 @@ function resetForm() {
 
 // UI-only：任务状态标签文案 / 颜色，复用现有 task.status，不影响业务逻辑。
 function taskTagText(status: string) {
-  return ({ pending: '排队中', processing: '生成中', completed: '已完成', failed: '失败' } as Record<string, string>)[status] || '生成中'
+  return ({ pending: '排队中', queued: '排队中', processing: '生成中', completed: '已完成', failed: '失败' } as Record<string, string>)[status] || '生成中'
 }
 function taskTagColor(status: string) {
-  return ({ pending: 'gray', processing: 'orange', completed: 'green', failed: 'red' } as Record<string, string>)[status] || 'orange'
+  return ({ pending: 'gray', queued: 'gray', processing: 'orange', completed: 'green', failed: 'red' } as Record<string, string>)[status] || 'orange'
 }
 
 // ============ 下载 ============
