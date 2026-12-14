@@ -1,5 +1,7 @@
 # Logs
 logs
+# Keep the system log view in Git-based frontend releases.
+!/src/views/extras/logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
