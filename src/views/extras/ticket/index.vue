@@ -88,10 +88,10 @@
                 <a-doption v-throttle-click @click="handleDetail(record)">
                   <IconEye aria-hidden="true" /> 详情
                 </a-doption>
-                <a-doption v-if="isAdmin" :disabled="!canOperateOrder(record)" @click="handleOrderAction(record, 'refund')">
+                <a-doption v-if="isAdmin" :disabled="!canOperateOrder(record, 'refund')" @click="handleOrderAction(record, 'refund')">
                   <IconUndo aria-hidden="true" /> 退款
                 </a-doption>
-                <a-doption v-if="isAdmin" :disabled="!canOperateOrder(record)" @click="handleOrderAction(record, 'refresh')">
+                <a-doption v-if="isAdmin" :disabled="!canOperateOrder(record, 'refresh')" @click="handleOrderAction(record, 'refresh')">
                   <IconRefresh aria-hidden="true" /> 补刷
                 </a-doption>
                 <a-doption v-throttle-click @click="onDelete(record.id)">
@@ -113,8 +113,8 @@
       v-model:visible="detailVisible"
       :record="currentRecord"
       :is-admin="isAdmin"
-      :refund-disabled="!currentRecord || !canOperateOrder(currentRecord)"
-      :refresh-disabled="!currentRecord || !canOperateOrder(currentRecord)"
+      :refund-disabled="!currentRecord || !canOperateOrder(currentRecord, 'refund')"
+      :refresh-disabled="!currentRecord || !canOperateOrder(currentRecord, 'refresh')"
       @order-action="(action) => currentRecord && handleOrderAction(currentRecord, action)"
       @replied="refresh"
     />
@@ -126,7 +126,7 @@ import type { TicketItem, TicketListParams } from '@/apis/extras'
 import { Message, Modal } from '@arco-design/web-vue'
 import { IconCheckCircle, IconClockCircle, IconDelete, IconDown, IconEye, IconMessage, IconRefresh, IconSearch, IconUndo } from '@arco-design/web-vue/es/icon'
 import { computed, reactive, ref } from 'vue'
-import { deleteTicket, getTicketList, replyTicket } from '@/apis/extras'
+import { deleteTicket, getTicketList } from '@/apis/extras'
 import { batchRefundOrder, refreshOrder } from '@/apis/order/list'
 import { useTable, useTableVirtual } from '@/hooks'
 import { hasRole } from '@/utils/has'
@@ -164,49 +164,43 @@ const handleDetail = (record: TicketItem) => {
   detailVisible.value = true
 }
 
-const canOperateOrder = (record: TicketItem) => isAdmin.value && record.order_exists && !orderActionLoading.value
-  && record.order_status !== '已退款'
+// 上游进度可能先变为“已退款”。退款资格由本地处理状态决定，补刷仍需排除上游退款。
+const canOperateOrder = (record: TicketItem, action: 'refund' | 'refresh') => {
+  if (!isAdmin.value || orderActionLoading.value || !record.order_exists || !record.order_dockstatus) return false
+  if (record.order_dockstatus === '4') return false
+  return action === 'refund' || record.order_status !== '已退款'
+}
 
 const handleOrderAction = (record: TicketItem, action: 'refund' | 'refresh') => {
-  if (!canOperateOrder(record)) return
+  if (!canOperateOrder(record, action)) return
   const isRefund = action === 'refund'
   Modal.confirm({
     title: isRefund ? '确认退款' : '确认补刷',
     content: isRefund
-      ? `确定退款订单 ${record.order_id} 吗？订单金额将退还至用户账户余额。`
+      ? `确认将订单 ${record.order_id} 的金额退回用户余额，并将本工单回复为“管理员已退款”吗？`
       : `确定对订单 ${record.order_id} 执行补刷吗？`,
     okText: isRefund ? '退款' : '补刷',
     cancelText: '取消',
     okButtonProps: { status: isRefund ? 'danger' : 'normal' },
     maskClosable: false,
     onBeforeOk: async () => {
-      if (!canOperateOrder(record)) return false
+      if (!canOperateOrder(record, action)) return false
       orderActionLoading.value = true
       try {
         if (isRefund) {
-          const res = await batchRefundOrder([record.order_id])
+          const res = await batchRefundOrder([record.order_id], record.id)
           const result = res.data.details[0]
           if (!result?.success) {
             Message.error(result?.message || '退款失败')
             return false
           }
-          let ticketReplied = false
-          try {
-            await replyTicket({ id: record.id, reply: '管理员已退款' }, { silent: true })
-            record.answer = '管理员已退款'
-            record.status = 1
-            record.order_status = '已退款'
-            ticketReplied = true
-            Message.success('退款成功，工单已回复')
-          } catch {
-            Message.warning('订单已退款，但工单回复失败，请在详情中补充回复')
-          }
-          try {
-            await getTableData()
-            if (ticketReplied && queryParams.status === '0' && currentTicketId.value === record.id) detailVisible.value = false
-          } catch {
-            Message.warning('退款已完成，列表刷新失败，请手动刷新')
-          }
+          record.answer = '管理员已退款'
+          record.status = 1
+          record.order_status = '已退款'
+          record.order_dockstatus = '4'
+          Message.success('退款成功，工单已回复')
+          if (queryParams.status === '0' && currentTicketId.value === record.id) detailVisible.value = false
+          await getTableData()
           return true
         } else {
           const res = await refreshOrder(record.order_id)

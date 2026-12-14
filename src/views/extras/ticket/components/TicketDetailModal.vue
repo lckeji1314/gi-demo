@@ -61,7 +61,16 @@
           </div>
           <div class="ticket-detail__field ticket-detail__field--wide">
             <dt>订单状态</dt>
-            <dd><a-tag :color="getStatusConfig(record.order_status).color">{{ record.order_status || '—' }}</a-tag></dd>
+            <dd>
+              <a-space wrap>
+                <a-tag :color="getStatusConfig(record.order_status).color">{{ record.order_status || '—' }}</a-tag>
+                <template v-if="isAdmin && record.order_exists">
+                  <span v-if="record.order_dockstatus === '4'">本地已退款或已取消，请核对资金流水</span>
+                  <span v-else-if="!record.order_dockstatus">无法确认本地处理状态</span>
+                  <span v-else-if="record.order_status === '已退款'">本地待退款</span>
+                </template>
+              </a-space>
+            </dd>
           </div>
           <div class="ticket-detail__field ticket-detail__field--wide">
             <dt>详细信息</dt>

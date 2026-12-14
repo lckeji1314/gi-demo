@@ -822,7 +822,11 @@ function handleBatchRefund() {
     onOk: async () => {
       try {
         const res = await batchRefundOrder(selectedKeys.value)
-        Message.success((res as any)?.message || '退款完成')
+        const { success_count: succeeded, fail_count: failed, details } = res.data
+        const reason = details.find((item) => !item.success)?.message || '请核对订单状态'
+        if (!succeeded) Message.error(`退款未完成，${reason}`)
+        else if (failed) Message.warning(`已退款 ${succeeded} 笔，失败 ${failed} 笔。${reason}`)
+        else Message.success(`已退款 ${succeeded} 笔`)
         selectedKeys.value = []
         refresh()
       } catch (err: any) {
@@ -863,7 +867,9 @@ function handleUpdateYid(record: OrderItem) {
   Modal.confirm({
     title: '补录YID',
     content: () => h('div', { style: 'display: flex; flex-direction: column; gap: 12px;' }, [
-      h('div', { style: 'padding: 12px; background: rgb(var(--warning-1)); border-radius: 4px; font-size: 13px; color: rgb(var(--warning-6));' },
+      h(
+        'div',
+        { style: 'padding: 12px; background: rgb(var(--warning-1)); border-radius: 4px; font-size: 13px; color: rgb(var(--warning-6));' },
         '⚠️ 此操作会将订单的 YID 写入并标记为处理成功，请确认订单确实已在源台完成！'
       ),
       h('div', { style: 'margin-top: 4px;' }, [
@@ -894,7 +900,6 @@ function handleUpdateYid(record: OrderItem) {
     }
   })
 }
-
 </script>
 
 <style scoped lang="scss">

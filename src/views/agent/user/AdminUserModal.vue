@@ -28,6 +28,35 @@
                   <a-input v-model="form[field.key]" :input-attrs="{ 'aria-label': field.label }" :max-length="field.maxLength || 255" allow-clear />
                 </a-form-item>
               </a-col>
+              <a-col :xs="24" :sm="12">
+                <a-form-item label="当前余额">
+                  <a-input :model-value="form.money" :input-attrs="{ 'aria-label': '当前余额' }" readonly />
+                </a-form-item>
+              </a-col>
+              <a-col :span="24">
+                <a-form-item label="调整余额" :validate-status="balancePreview.error ? 'error' : undefined">
+                  <div class="balance-adjustment">
+                    <a-radio-group v-model="balanceMode" type="button" aria-label="调整方式" @change="balanceInput = ''">
+                      <a-radio value="add">加款</a-radio>
+                      <a-radio value="subtract">扣款</a-radio>
+                      <a-radio value="set">设为</a-radio>
+                    </a-radio-group>
+                    <a-input
+                      ref="balanceInputRef"
+                      v-model="balanceInput"
+                      class="balance-adjustment__input"
+                      :input-attrs="{ 'aria-label': balanceLabel, 'aria-describedby': 'balance-feedback', 'aria-invalid': !!balancePreview.error, 'inputmode': 'decimal' }"
+                      :placeholder="`请输入${balanceLabel}`"
+                      allow-clear
+                    />
+                    <span id="balance-feedback" class="balance-adjustment__feedback" role="status" aria-atomic="true">
+                      <span v-if="balancePreview.error" class="balance-adjustment__error">{{ balancePreview.error }}</span>
+                      <template v-else-if="balancePreview.after">调整后余额 <strong>{{ balancePreview.after }}</strong></template>
+                      <template v-else>留空不调整，最多 4 位小数</template>
+                    </span>
+                  </div>
+                </a-form-item>
+              </a-col>
               <a-col :span="24">
                 <a-form-item :label="`重设密码（${form.pass ? '已设置' : '未设置'}）`">
                   <a-input-password v-model="password" :input-attrs="{ 'aria-label': '新密码' }" autocomplete="new-password" :max-length="50" allow-clear />
@@ -135,9 +164,11 @@
 </template>
 
 <script setup lang="ts">
-import type { AdminUserDetail, DockCredentials } from '@/apis/system/user'
+import type { InputInstance } from '@arco-design/web-vue'
+import type { AdminUserDetail, BalanceAdjustment, DockCredentials } from '@/apis/system/user'
 import { Message } from '@arco-design/web-vue'
 import { getUserDetail, updateUser } from '@/apis/system/user'
+import { previewBalance } from './balance'
 
 const emit = defineEmits<{ (e: 'save-success'): void }>()
 const visible = ref(false)
@@ -150,6 +181,11 @@ const password = ref('')
 const dockAction = ref<'' | 'enable' | 'reset' | 'disable'>('')
 const credentials = ref<DockCredentials | null>(null)
 const activeTab = ref('account')
+const balanceMode = ref<BalanceAdjustment['mode']>('add')
+const balanceInput = ref('')
+const balanceInputRef = ref<InputInstance>()
+const balanceLabel = computed(() => ({ add: '加款金额', subtract: '扣款金额', set: '目标余额' })[balanceMode.value])
+const balancePreview = computed(() => previewBalance(original.value?.money ?? '', balanceMode.value, balanceInput.value))
 let requestId = 0
 
 type Field = { key: keyof AdminUserDetail, label: string, maxLength?: number }
@@ -158,7 +194,6 @@ const accountFields: Field[] = [
   { key: 'user', label: '账号' },
   { key: 'name', label: '昵称' },
   { key: 'avatar', label: '头像地址' },
-  { key: 'money', label: '余额' },
   { key: 'money2', label: '质押余额（money2）' },
   { key: 'addprice', label: '等级系数' }
 ]
@@ -218,6 +253,8 @@ const edit = async (uid: number) => {
   dockAction.value = ''
   credentials.value = null
   activeTab.value = 'account'
+  balanceMode.value = 'add'
+  balanceInput.value = ''
   try {
     const { data } = await getUserDetail(uid)
     if (currentRequest !== requestId) return
@@ -238,9 +275,16 @@ const close = () => {
 }
 const save = async () => {
   if (loading.value || saving.value || !form.value || !original.value || loadError.value) return false
+  if (balancePreview.value.error) {
+    activeTab.value = 'account'
+    await nextTick()
+    balanceInputRef.value?.focus()
+    return false
+  }
+  const balanceAdjustment = balancePreview.value.adjustment
   const fields = Object.fromEntries(Object.entries(form.value).filter(([key, value]) =>
-    !['uid', 'pass', 'dock_uid', 'dock_key'].includes(key) && value !== original.value?.[key as keyof AdminUserDetail]))
-  if (!roleOptions.some((role) => role.value === form.value?.roles)) {
+    !['uid', 'pass', 'dock_uid', 'dock_key', 'money'].includes(key) && value !== original.value?.[key as keyof AdminUserDetail]))
+  if ('roles' in fields && !roleOptions.some((role) => role.value === form.value?.roles)) {
     Message.error('请选择角色')
     activeTab.value = 'security'
     return false
@@ -256,29 +300,44 @@ const save = async () => {
     activeTab.value = 'account'
     return false
   }
-  if (!Object.keys(fields).length && !password.value && !dockAction.value) {
+  if (!Object.keys(fields).length && !password.value && !dockAction.value && !balanceAdjustment) {
     Message.info('没有需要保存的修改')
     return false
   }
   saving.value = true
   try {
-    const { data } = await updateUser({ uid: Number(original.value.uid), fields, ...(password.value && { password: password.value }), ...(dockAction.value && { dockAction: dockAction.value }) })
+    const { data } = await updateUser({
+      uid: Number(original.value.uid),
+      fields,
+      balanceAdjustment,
+      ...(password.value && { password: password.value }),
+      ...(dockAction.value && { dockAction: dockAction.value })
+    })
+    if (balanceAdjustment && data?.money !== undefined) {
+      form.value.money = data.money
+      balanceInput.value = ''
+    }
     if (password.value) form.value.pass = '已设置'
     if (dockAction.value === 'disable') {
       form.value.dock_uid = '0'
       form.value.dock_key = '0'
       credentials.value = null
     }
-    if (data?.dockKey) {
-      credentials.value = data
+    if (data?.dockKey && data.dockUid) {
+      credentials.value = { dockUid: data.dockUid, dockKey: data.dockKey }
       form.value.dock_uid = data.dockUid
       form.value.dock_key = '已设置'
     }
     original.value = { ...form.value }
     password.value = ''
     dockAction.value = ''
-    Message.success('保存成功')
     emit('save-success')
+    if (balanceAdjustment && data?.money === undefined) {
+      Message.warning('未确认余额调整结果，请重新打开详情核对后再操作')
+      balanceInput.value = ''
+      return !credentials.value
+    }
+    Message.success(balanceAdjustment ? `保存成功，调整后余额 ${form.value.money}` : '保存成功')
     return !credentials.value
   } catch {
     return false
@@ -288,3 +347,42 @@ const save = async () => {
 }
 defineExpose({ edit })
 </script>
+
+<style lang="scss" scoped>
+.balance-adjustment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  width: 100%;
+
+  &__input {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+
+  &__feedback {
+    flex: 0 1 230px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+    color: var(--color-text-2);
+
+    strong {
+      color: var(--color-text-1);
+    }
+  }
+
+  &__error {
+    color: rgb(var(--danger-7));
+  }
+}
+
+@media (width <= 600px) {
+  .balance-adjustment {
+    &__input,
+    &__feedback {
+      flex-basis: 100%;
+    }
+  }
+}
+</style>

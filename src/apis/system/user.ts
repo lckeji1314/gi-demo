@@ -35,13 +35,20 @@ export function getUserDetail(uid: number) {
   return http.get<AdminUserDetail>('/agent/user/getDetail', { uid })
 }
 
+export interface BalanceAdjustment {
+  mode: 'add' | 'subtract' | 'set'
+  amount: string
+  expectedBalance: string
+}
+
 export function updateUser(params: {
   uid: number
   fields: Record<string, string>
+  balanceAdjustment?: BalanceAdjustment
   password?: string
   dockAction?: 'enable' | 'reset' | 'disable'
 }) {
-  return http.post<DockCredentials | null>('/agent/user/update', params)
+  return http.post<(Partial<DockCredentials> & { money?: string }) | null>('/agent/user/update', params)
 }
 
 /** 代理给下级充值 */

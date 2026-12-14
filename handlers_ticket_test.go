@@ -140,3 +140,31 @@ func TestTicketListOrderDetailsAndAccessScope(t *testing.T) {
 		})
 	}
 }
+
+func TestTicketListIncludesLocalStatusOnlyForAdmin(t *testing.T) {
+	for _, role := range []string{"role_admin", "role_user"} {
+		t.Run(role, func(t *testing.T) {
+			mock := xtTestDB(t)
+			previous := UserCache
+			UserCache = NewRedisJSONCache[string, *CachedUserInfo](-1, "ticket-refund-list-test", time.Minute)
+			t.Cleanup(func() { UserCache = previous })
+			mock.ExpectQuery(`SELECT name, avatar, roles`).WithArgs(int64(2)).WillReturnRows(sqlmock.NewRows([]string{"roles"}).AddRow(role))
+			mock.ExpectQuery(`SELECT COUNT\(\*\) FROM lc_study_tickets`).WillReturnRows(sqlmock.NewRows([]string{"total"}).AddRow(2))
+			mock.ExpectQuery(`SELECT .* CASE WHEN o.uid = t.uid THEN COALESCE\(o.dockstatus, ''\) ELSE '' END AS order_dockstatus, .* FROM lc_study_tickets`).WillReturnRows(
+				sqlmock.NewRows([]string{"id", "order_status", "order_dockstatus", "order_exists"}).AddRow("pending", "已退款", "1", true).AddRow("settled", "已退款", "4", true))
+			r := httptest.NewRequest(http.MethodGet, "/api/extras/tickets/list", nil)
+			w := httptest.NewRecorder()
+			getTicketListHandler(w, r.WithContext(context.WithValue(r.Context(), "userID", int64(2))))
+			data := gjson.GetBytes(w.Body.Bytes(), "data.records").Array()
+			if len(data) != 2 {
+				t.Fatal("missing tickets")
+			}
+			for i, expected := range []string{"1", "4"} {
+				status := data[i].Get("order_dockstatus")
+				if role == "role_admin" && status.String() != expected || role == "role_user" && status.Exists() {
+					t.Fatalf("unexpected local status for %s: %v", role, status)
+				}
+			}
+		})
+	}
+}

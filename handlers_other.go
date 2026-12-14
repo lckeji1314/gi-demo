@@ -849,21 +849,22 @@ func getPriceDescriptionHandler(w http.ResponseWriter, r *http.Request) {
 
 // TicketItem 工单项
 type TicketItem struct {
-	ID           string `json:"id" db:"id"`
-	UID          string `json:"uid,omitempty" db:"uid"`
-	OrderID      string `json:"order_id" db:"order_id"`
-	SuperOrderID string `json:"super_order_id,omitempty" db:"super_order_id"`
-	Account      string `json:"account" db:"account"`
-	Password     string `json:"password" db:"password"`
-	CourseName   string `json:"course_name" db:"course_name"`
-	OrderStatus  string `json:"order_status" db:"order_status"`
-	Remarks      string `json:"remarks" db:"remarks"`
-	OrderExists  bool   `json:"order_exists" db:"order_exists"`
-	Title        string `json:"title" db:"title"`
-	Content      string `json:"content" db:"content"`
-	Answer       string `json:"answer" db:"answer"`
-	Status       int    `json:"status" db:"status"` // 0-待回复 1-已回复
-	CreatedAt    string `json:"created_at" db:"created_at"`
+	ID              string `json:"id" db:"id"`
+	UID             string `json:"uid,omitempty" db:"uid"`
+	OrderID         string `json:"order_id" db:"order_id"`
+	SuperOrderID    string `json:"super_order_id,omitempty" db:"super_order_id"`
+	Account         string `json:"account" db:"account"`
+	Password        string `json:"password" db:"password"`
+	CourseName      string `json:"course_name" db:"course_name"`
+	OrderStatus     string `json:"order_status" db:"order_status"`
+	OrderDockStatus string `json:"order_dockstatus,omitempty" db:"order_dockstatus"`
+	Remarks         string `json:"remarks" db:"remarks"`
+	OrderExists     bool   `json:"order_exists" db:"order_exists"`
+	Title           string `json:"title" db:"title"`
+	Content         string `json:"content" db:"content"`
+	Answer          string `json:"answer" db:"answer"`
+	Status          int    `json:"status" db:"status"` // 0-待回复 1-已回复
+	CreatedAt       string `json:"created_at" db:"created_at"`
 }
 
 // TicketListRequest 工单列表请求参数
@@ -939,6 +940,7 @@ func getTicketListHandler(w http.ResponseWriter, r *http.Request) {
 			COALESCE(o.pass, '') AS password, COALESCE(o.kcname, '') AS course_name,
 			COALESCE(o.status, '') AS order_status, COALESCE(o.remarks, '') AS remarks,
 			o.oid IS NOT NULL AS order_exists,
+			CASE WHEN o.uid = t.uid THEN COALESCE(o.dockstatus, '') ELSE '' END AS order_dockstatus,
 			t.title, t.content, t.answer, t.status, DATE_FORMAT(t.created_at, '%%Y-%%m-%%d %%H:%%i:%%s') AS created_at
 		FROM lc_study_tickets t
 		LEFT JOIN lc_study_order o ON %s
@@ -957,6 +959,7 @@ func getTicketListHandler(w http.ResponseWriter, r *http.Request) {
 		for i := range records {
 			records[i].UID = ""
 			records[i].SuperOrderID = ""
+			records[i].OrderDockStatus = ""
 		}
 	}
 

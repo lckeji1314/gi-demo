@@ -67,6 +67,8 @@ export interface TicketItem {
   password: string
   course_name: string
   order_status: string
+  /** 仅管理员且订单与工单归属一致时返回。4 为本地取消或退款终态。 */
+  order_dockstatus?: string
   remarks: string
   order_exists: boolean
   title: string

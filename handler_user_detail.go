@@ -5,6 +5,7 @@ import (
 	"encoding/base32"
 	"fmt"
 	"net/http"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -122,16 +123,55 @@ func validateAdminUserField(field, value string, uid int64) error {
 	return nil
 }
 
+// 余额沿用 money 的 6 位整数、4 位小数限制，请求和入账均不经过浮点数。
+type adminBalanceAdjustment struct {
+	Mode            string `json:"mode"`
+	Amount          string `json:"amount"`
+	ExpectedBalance string `json:"expectedBalance"`
+}
+
+var adminBalancePattern = regexp.MustCompile(`^[0-9]{1,6}(\.[0-9]{1,4})?$`)
+
+func (a adminBalanceAdjustment) parse() (decimal.Decimal, decimal.Decimal, error) {
+	if a.Mode != "add" && a.Mode != "subtract" && a.Mode != "set" {
+		return decimal.Zero, decimal.Zero, fmt.Errorf("请选择加款、扣款或设置余额")
+	}
+	if !adminBalancePattern.MatchString(a.Amount) || !adminBalancePattern.MatchString(a.ExpectedBalance) {
+		return decimal.Zero, decimal.Zero, fmt.Errorf("余额和调整金额须为非负数，最多6位整数、4位小数")
+	}
+	amount, _ := decimal.NewFromString(a.Amount)
+	before, _ := decimal.NewFromString(a.ExpectedBalance)
+	if amount.IsZero() && a.Mode != "set" {
+		return decimal.Zero, decimal.Zero, fmt.Errorf("加款或扣款金额必须大于0")
+	}
+	return amount, before, nil
+}
+
 func updateUserHandler(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		UID        int64             `json:"uid"`
-		Fields     map[string]string `json:"fields"`
-		Password   string            `json:"password"`
-		DockAction string            `json:"dockAction"`
+		UID               int64                   `json:"uid"`
+		Fields            map[string]string       `json:"fields"`
+		Password          string                  `json:"password"`
+		DockAction        string                  `json:"dockAction"`
+		BalanceAdjustment *adminBalanceAdjustment `json:"balanceAdjustment"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&req); err != nil || req.UID <= 0 {
 		sendError(w, "参数错误，请指定有效UID", 400)
 		return
+	}
+	adjustment := req.BalanceAdjustment
+	var amount, expectedBalance decimal.Decimal
+	if adjustment != nil {
+		if _, conflict := req.Fields["money"]; conflict {
+			sendError(w, "不能同时指定余额和调整金额", http.StatusBadRequest)
+			return
+		}
+		var err error
+		amount, expectedBalance, err = adjustment.parse()
+		if err != nil {
+			sendError(w, err.Error(), http.StatusBadRequest)
+			return
+		}
 	}
 	columns := make([]string, 0, len(req.Fields)+3)
 	for field, value := range req.Fields {
@@ -161,21 +201,21 @@ func updateUserHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		updates, args = append(updates, "pass = ?"), append(args, string(hashed))
 	}
-	var credentials map[string]string
+	var result map[string]string
 	switch req.DockAction {
 	case "":
 	case "enable", "reset":
 		plainUID, plainKey := generateDockUid(), generateDockKey()
 		updates = append(updates, "dock_uid = ?", "dock_key = ?")
 		args = append(args, hashSHA256(plainUID), hashSHA256(plainKey))
-		credentials = map[string]string{"dockUid": plainUID, "dockKey": plainKey}
+		result = map[string]string{"dockUid": plainUID, "dockKey": plainKey}
 	case "disable":
 		updates = append(updates, "dock_uid = ''", "dock_key = '0'")
 	default:
 		sendError(w, "未知对接操作", 400)
 		return
 	}
-	if len(updates) == 0 {
+	if len(updates) == 0 && adjustment == nil {
 		sendSuccess(w, nil, "没有需要更新的字段")
 		return
 	}
@@ -223,21 +263,54 @@ func updateUserHandler(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 		}
-		if _, err := tx.ExecContext(r.Context(), "UPDATE lc_study_user SET "+strings.Join(updates, ", ")+" WHERE uid = ?", append(args, req.UID)...); err != nil {
+		// 锁内校验管理员打开编辑框时看到的余额，避免并发下单、退款或重试导致误调账。
+		balance := current.Money
+		if adjustment != nil {
+			if !current.Money.Equal(expectedBalance) {
+				status = http.StatusConflict
+				return fmt.Errorf("余额已变化，请重新打开用户详情核对后再保存")
+			}
+			switch adjustment.Mode {
+			case "add":
+				balance = current.Money.Add(amount)
+			case "subtract":
+				balance = current.Money.Sub(amount)
+			case "set":
+				balance = amount
+			}
+			if balance.IsNegative() {
+				status = http.StatusBadRequest
+				return fmt.Errorf("扣款金额不能超过当前余额")
+			}
+			if balance.GreaterThanOrEqual(decimal.NewFromInt(1000000)) {
+				status = http.StatusBadRequest
+				return fmt.Errorf("调整后余额不能超过999999.9999")
+			}
+			if result == nil {
+				result = make(map[string]string)
+			}
+			result["money"] = balance.StringFixed(4)
+			updates = append(updates, "`money` = ?")
+			args = append(args, result["money"])
+		} else if value, ok := req.Fields["money"]; ok {
+			// 兼容旧管理端的直接设置余额请求。
+			balance, _ = decimal.NewFromString(value)
+		}
+		updated, err := tx.ExecContext(r.Context(), "UPDATE lc_study_user SET "+strings.Join(updates, ", ")+" WHERE uid = ?", append(args, req.UID)...)
+		if err != nil {
 			return err
 		}
-		if value, ok := req.Fields["money"]; ok {
-			balance, _ := decimal.NewFromString(value)
-			change := balance.Sub(current.Money)
-			if !change.IsZero() {
-				title := "加款"
-				if change.IsNegative() {
-					title = "扣款"
-				}
-				content := fmt.Sprintf("管理员%d调整余额：%s → %s", mustGetUID(r), current.Money.StringFixed(4), balance.StringFixed(4))
-				_, err := tx.ExecContext(r.Context(), "INSERT INTO lc_study_logs (uid, title, content, consume_amount, remaining_amount, operation_time) VALUES (?, ?, ?, ?, ?, NOW())", req.UID, title, content, change.StringFixed(4), balance.StringFixed(4))
-				return err
+		if change := balance.Sub(current.Money); !change.IsZero() {
+			if n, err := updated.RowsAffected(); err != nil || n != 1 {
+				return fmt.Errorf("余额更新失败")
 			}
+			title := "加款"
+			if change.IsNegative() {
+				title = "扣款"
+			}
+			content := fmt.Sprintf("管理员%d调整余额：%s → %s", mustGetUID(r), current.Money.StringFixed(4), balance.StringFixed(4))
+			_, err := tx.ExecContext(r.Context(), "INSERT INTO lc_study_logs (uid, title, content, consume_amount, remaining_amount, operation_time) VALUES (?, ?, ?, ?, ?, NOW())", req.UID, title, content, change.StringFixed(4), balance.StringFixed(4))
+			return err
 		}
 		return nil
 	})
@@ -245,8 +318,8 @@ func updateUserHandler(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case err == sql.ErrNoRows:
 			sendError(w, "用户不存在", 404)
-		case status == 400:
-			sendError(w, err.Error(), 400)
+		case status == http.StatusBadRequest || status == http.StatusConflict:
+			sendError(w, err.Error(), status)
 		default:
 			sendError(w, "更新失败", 500)
 		}
@@ -271,5 +344,5 @@ func updateUserHandler(w http.ResponseWriter, r *http.Request) {
 	if req.Fields["active"] == "0" || req.Password != "" {
 		revokeUserRefreshTokens(req.UID)
 	}
-	sendSuccess(w, credentials, "更新成功")
+	sendSuccess(w, result, "更新成功")
 }

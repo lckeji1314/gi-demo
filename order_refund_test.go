@@ -176,3 +176,86 @@ func TestTicketRefundRejectsUnrelatedTicketWithoutCreditingOrder(t *testing.T) {
 		t.Fatalf("unrelated ticket was refunded or credited: %s", result.Raw)
 	}
 }
+
+func TestTicketRefundReplyFailureRollsBackCredit(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		err  error
+	}{{"write error", errors.New("ticket write failed")}, {"mismatched platform", nil}} {
+		t.Run(tc.name, func(t *testing.T) {
+			mock := batchRefundTestDB(t)
+			expectBatchRefundLock(mock, "1")
+			mock.ExpectQuery(`SELECT id FROM lc_study_tickets .* FOR UPDATE`).WithArgs("ticket-19", batchRefundTestOID, 2).WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow("ticket-19"))
+			expectBatchRefundCredit(mock, nil, nil)
+			reply := mock.ExpectExec(`UPDATE lc_study_tickets SET answer = \?, status = 1 .*platform > 0 AND platform = \(SELECT hid FROM lc_study_order`).WithArgs("管理员已退款", "ticket-19", batchRefundTestOID, 2)
+			if tc.err != nil {
+				reply.WillReturnError(tc.err)
+			} else {
+				reply.WillReturnResult(sqlmock.NewResult(0, 0))
+				mock.ExpectQuery(`SELECT id FROM lc_study_tickets .*platform > 0 .* AND status = 1 AND answer = \? LIMIT 1 FOR UPDATE`).WithArgs("ticket-19", batchRefundTestOID, 2, "管理员已退款").WillReturnRows(sqlmock.NewRows([]string{"id"}))
+			}
+			mock.ExpectRollback()
+			result := callBatchRefundTicket(t, "ticket-19", batchRefundTestOID)
+			if result.Get("fail_count").Int() != 1 || result.Get("details.0.success").Bool() || len(pushChan) != 0 {
+				t.Fatal("failed ticket reply must not commit or notify")
+			}
+		})
+	}
+}
+
+func TestTicketRefundRequiresExactlyOneOrder(t *testing.T) {
+	for _, body := range []string{`{"ticket_id":" ","oids":["1"]}`, `{"ticket_id":"ticket-19","oids":["1","2"]}`, `{"ticket_id":"ticket-19","oids":[" "]}`} {
+		w := httptest.NewRecorder()
+		batchRefundOrderHandler(w, httptest.NewRequest(http.MethodPost, "/api/order/list/batchRefund", strings.NewReader(body)))
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("invalid ticket refund: %s", w.Body.String())
+		}
+	}
+}
+
+func TestTicketRefundRepeatDoesNotCreditOrReplyTwice(t *testing.T) {
+	mock := batchRefundTestDB(t)
+	expectBatchRefundLock(mock, "1")
+	mock.ExpectQuery(`SELECT id FROM lc_study_tickets .* FOR UPDATE`).WithArgs("ticket-19", batchRefundTestOID, 2).WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow("ticket-19"))
+	expectBatchRefundCredit(mock, nil, nil)
+	mock.ExpectExec(`UPDATE lc_study_tickets SET answer`).WithArgs("管理员已退款", "ticket-19", batchRefundTestOID, 2).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectCommit()
+	expectBatchRefundLock(mock, "4")
+	mock.ExpectRollback()
+	first := callBatchRefundTicket(t, "ticket-19", batchRefundTestOID)
+	repeat := callBatchRefundTicket(t, "ticket-19", batchRefundTestOID)
+	if first.Get("success_count").Int() != 1 || repeat.Get("fail_count").Int() != 1 || len(pushChan) != 1 {
+		t.Fatal("duplicate refund request not blocked")
+	}
+}
+
+func TestTicketRefundSameAnswerStillCreditsUnsettledOrder(t *testing.T) {
+	mock := batchRefundTestDB(t)
+	expectBatchRefundLock(mock, "1")
+	mock.ExpectQuery(`SELECT id FROM lc_study_tickets .* FOR UPDATE`).WithArgs("ticket-19", batchRefundTestOID, 2).WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow("ticket-19"))
+	expectBatchRefundCredit(mock, nil, nil)
+	mock.ExpectExec(`UPDATE lc_study_tickets SET answer`).WithArgs("管理员已退款", "ticket-19", batchRefundTestOID, 2).WillReturnResult(sqlmock.NewResult(0, 0))
+	mock.ExpectQuery(`SELECT id FROM lc_study_tickets .*platform > 0 .* AND status = 1 AND answer = \? LIMIT 1 FOR UPDATE`).WithArgs("ticket-19", batchRefundTestOID, 2, "管理员已退款").WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow("ticket-19"))
+	mock.ExpectCommit()
+	result := callBatchRefundTicket(t, "ticket-19", batchRefundTestOID)
+	if result.Get("success_count").Int() != 1 || len(pushChan) != 1 {
+		t.Fatal("unchanged answer incorrectly prevented local settlement")
+	}
+}
+
+func TestBatchRefundPreservesFractionalCost(t *testing.T) {
+	mock := batchRefundTestDB(t)
+	mock.ExpectBegin()
+	mock.ExpectQuery(`SELECT oid, uid, cost, dockstatus FROM lc_study_order .* FOR UPDATE`).WithArgs(batchRefundTestOID).WillReturnRows(sqlmock.NewRows([]string{"oid", "uid", "cost", "dockstatus"}).AddRow(batchRefundTestOID, 2, "0.0045", "1"))
+	mock.ExpectExec(`UPDATE lc_study_order SET status`).WithArgs(batchRefundTestOID).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec(`UPDATE lc_study_user SET money`).WithArgs("0.0045", 2).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectQuery(`SELECT money FROM lc_study_user`).WithArgs(2).WillReturnRows(sqlmock.NewRows([]string{"money"}).AddRow("1.0045"))
+	for range 2 {
+		mock.ExpectQuery("SELECT config_value FROM lc_study_config").WithArgs("jg_price_scale").WillReturnRows(sqlmock.NewRows([]string{"config_value"}).AddRow("2"))
+	}
+	mock.ExpectExec(`INSERT INTO lc_study_logs`).WithArgs("订单退款", sqlmock.AnyArg(), sqlmock.AnyArg(), "-0.0045", "1.0045", 2).WillReturnResult(sqlmock.NewResult(1, 1))
+	mock.ExpectCommit()
+	if !callBatchRefund(t, batchRefundTestOID).Get("details.0.success").Bool() {
+		t.Fatal("fractional cost did not reach balance and ledger")
+	}
+}

@@ -144,8 +144,8 @@ export interface BatchRefundResult {
   details: Array<{ oid: string, success: boolean, message: string }>
 }
 
-export function batchRefundOrder(oids: (string | number)[]) {
-  return http.post<BatchRefundResult>(`/order/list/batchRefund`, { oids })
+export function batchRefundOrder(oids: (string | number)[], ticketId?: string) {
+  return http.post<BatchRefundResult>(`/order/list/batchRefund`, { oids: oids.map(String), ticket_id: ticketId })
 }
 
 // ==================== 龙龙订单修改 ====================
@@ -195,7 +195,7 @@ export function updateYidAndSuccess(oid: string, yid: string) {
 
 // 获取简化商品列表（用于筛选）
 export function getSimpleList() {
-  return http.get<Array<{ cid: number; name: string }>>('/order/list/simpleList')
+  return http.get<Array<{ cid: number, name: string }>>('/order/list/simpleList')
 }
 
 // 批量删除订单
