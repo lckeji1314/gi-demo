@@ -392,9 +392,9 @@ func apiCreateOrderHandler(w http.ResponseWriter, r *http.Request) {
 				oid := GenerateOrderID()
 				createdOid = oid
 
-				// 插入单个课程订单
-				_, err := tx.Exec(`INSERT INTO lc_study_order (oid, uid, cid, fenlei, hid, ptname, school, `+"`user`"+`, `+"`pass`"+`, kcid, kcname, cost, noun, addtime, dockstatus, ddremark) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-					oid, opUid, classInfo.Cid, fenleiVal, dockVal, classInfo.Name, school, user, pass, singleKcid, singleKcname, feeStr, classInfo.Noun, nowStr, dockstatus, configStr)
+				// 与网站下单一致，显式初始化无默认值的 remarks；config 仍写入 ddremark。
+				_, err := tx.Exec(`INSERT INTO lc_study_order (oid, uid, cid, fenlei, hid, ptname, school, `+"`user`"+`, `+"`pass`"+`, kcid, kcname, cost, noun, addtime, dockstatus, remarks, ddremark) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+					oid, opUid, classInfo.Cid, fenleiVal, dockVal, classInfo.Name, school, user, pass, singleKcid, singleKcname, feeStr, classInfo.Noun, nowStr, dockstatus, "", configStr)
 				if err != nil {
 					return fmt.Errorf("插入订单失败: %w", err)
 				}
